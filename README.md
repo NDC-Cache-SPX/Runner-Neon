@@ -1,6 +1,6 @@
 # Runner Checklist — Cache Order Task
 
-> Proyek duplikat untuk rencana backend Neon (PostgreSQL). Isi README ini masih menjelaskan backend Google Apps Script yang sekarang berjalan. Lihat [HANDOFF.md](HANDOFF.md) untuk catatan serah terima dan rencana migrasi.
+> Proyek duplikat dengan backend Neon (PostgreSQL) + API serverless (`api/`). Frontend tetap di GitHub Pages. Isi README ini masih menjelaskan backend Google Apps Script yang lama. Untuk backend baru, lihat bagian "5. Backend Neon" di [HANDOFF.md](HANDOFF.md).
 
 Aplikasi pantau checklist runner: Google Sheets sebagai database, Apps Script sebagai backend, dan GitHub Pages (`index.html`) sebagai tampilan.
 

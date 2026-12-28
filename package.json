@@ -1,0 +1,18 @@
+{
+  "name": "runner-neon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "db:schema": "node scripts/apply-schema.mjs",
+    "db:migrate": "node scripts/migrate-from-sheets.mjs",
+    "db:migrate:check": "node scripts/migrate-from-sheets.mjs --dry-run",
+    "check": "node --check api/index.js && node --check lib/app.js && node --check lib/actions.js && node --check lib/dashboard.js && node --check lib/auth.js && node --check lib/csv.js && node --check lib/categories.js && node --check lib/time.js && node --check lib/db.js && node --check scripts/apply-schema.mjs && node --check scripts/migrate-from-sheets.mjs"
+  },
+  "dependencies": {
+    "pg": "^8.13.1"
+  }
+}

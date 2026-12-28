@@ -137,5 +137,37 @@ Aturan bisnis yang wajib disalin dari `Code.gs`:
 ## 4. Status repo ini
 
 - Folder ini adalah proyek terpisah (repo git sendiri, belum punya remote) dan tidak mengubah proyek lama.
-- Isi: `index.html`, `Code.gs` (referensi backend lama), `appsscript.json` (referensi), `README.md` (dokumentasi lama), `HANDOFF.md` (dokumen ini).
-- URL live dan repo GitHub lama belum diubah. Frontend di folder ini masih menunjuk ke backend GAS lama.
+- URL live dan repo GitHub lama belum diubah.
+- Backend Neon sudah dibuat (lihat bagian 5): skema SQL, skrip migrasi, API Vercel Functions, dan transport frontend `fetch` JSON.
+- Frontend default memakai `backendMode: 'neon'`; backend GAS lama tetap tersedia lewat `backendMode: 'gas'`.
+
+## 5. Backend Neon (sudah dibuat)
+
+### Isi file baru
+
+- `db/schema.sql`: tabel `orders`, `checklist`, `import_log`, `petugas`, `assignments`, `history`, `sessions` + index.
+- `lib/`: `app.js` (dispatcher aksi), `actions.js` (semua aksi), `dashboard.js` (getDashboard, port dari `getDashboardData_`), `store.js`, `auth.js` (sesi di tabel `sessions`, CSRF HMAC), `csv.js`, `categories.js`, `time.js`, `db.js`, `config.js`.
+- `api/index.js`: Vercel Function `POST /api` (body `{action, payload, csrfToken, sessionToken}`); `GET /api?action=bootstrap` juga didukung.
+- `scripts/apply-schema.mjs`: menjalankan `db/schema.sql`.
+- `scripts/migrate-from-sheets.mjs`: impor CSV per tab spreadsheet ke Postgres (mengganti semua isi tabel).
+- `.env.example`: daftar environment variable.
+
+Kontrak aksi sama dengan `Code.gs`: `bootstrap`, `loginRunner`, `loginPic`, `getDashboard`, `setChecklist`, `importCsv`, `getStagingTasks`, `assignTasks`, `savePetugas`, `deletePetugas`. Respons tetap `{ok:true,data}` atau `{ok:false,error,code?}` dengan `csrfToken` baru di tiap balasan.
+
+### Setup
+
+1. Buat project Neon, ambil connection string pooled (`postgresql://...-pooler...`).
+2. Isi environment variable di Vercel (Project Settings → Environment Variables), dan di `.env` untuk lokal: `DATABASE_URL`, `PIC_PASSWORD`, `SESSION_SECRET` (nilai acak panjang), `ALLOWED_ORIGINS` (default `https://ndc-cache-spx.github.io,http://localhost:3000,http://127.0.0.1:3000`).
+3. Terapkan skema: `DATABASE_URL=... npm run db:schema`.
+4. Ekspor 7 tab spreadsheet ke CSV (`File → Download → Comma-separated values`) dengan nama: `CacheOrders.csv`, `ManualOrders.csv`, `Checklist.csv`, `ImportLog.csv`, `Petugas.csv`, `Penugasan.csv`, `RiwayatTugas.csv` di folder `sheets-export/`.
+5. Uji tanpa database: `npm run db:migrate:check`; lalu terapkan: `DATABASE_URL=... npm run db:migrate`.
+6. Deploy folder `api/` + `lib/` ke hosting API pilihan Anda (kode berbentuk Vercel Function: default export `handler(req, res)`). Frontend tetap di GitHub Pages.
+7. Setelah URL API tersedia, isi `APP_CONFIG.backendUrl` di `index.html` dengan URL HTTPS penuh (mis. `https://api-anda.example/api`). Frontend GitHub Pages tidak memakai jalur relatif `/api`. Pastikan `https://ndc-cache-spx.github.io` ada di `ALLOWED_ORIGINS`.
+8. Cadangan: ubah `APP_CONFIG.backendMode` menjadi `'gas'` untuk kembali memakai backend Apps Script lama.
+
+### Catatan migrasi data
+
+- Ekspor CSV harus memakai nilai yang tampil apa adanya. Timestamp di GAS disimpan sebagai teks `yyyy-MM-dd HH:mm:ss`, jadi ikut terbawa saat ekspor.
+- ID task dipertahankan persis. Duplikat ID di `CacheOrders` diambil baris pertama (dicatat di ringkasan); duplikat di `ManualOrders` membuat migrasi gagal.
+- `sessions` ikut dikosongkan, jadi semua pengguna perlu login ulang setelah migrasi.
+- Setelah migrasi, bandingkan jumlah baris dan angka di dashboard antara GAS dan Neon sebelum mengarahkan pengguna.

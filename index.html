@@ -318,7 +318,9 @@
 <script>
 'use strict';
 const APP_CONFIG = Object.freeze({
-  backendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Replace with deployed Apps Script /exec URL.
+  backendMode: 'neon', // 'neon' = Vercel Functions lewat fetch JSON; 'gas' = Apps Script lama lewat iframe.
+  backendUrl: '', // Isi URL API backend Neon (https penuh), mis. https://api-anda.example/api. Frontend tetap di GitHub Pages.
+  gasBackendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Backend GAS lama (cadangan).
   pageSize: 100,
   maxUploadBytes: 2 * 1024 * 1024,
   autoRefreshMs: 60 * 1000
@@ -535,17 +537,39 @@ function newRequestId() {
   if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
   return 'req_' + Date.now().toString(36) + '_' + state.requestSeq.toString(36) + '_' + Math.random().toString(36).slice(2, 10);
 }
+function backendMode() {
+  return String(APP_CONFIG.backendMode || 'neon') === 'gas' ? 'gas' : 'neon';
+}
+function activeBackendUrl() {
+  return String(backendMode() === 'gas' ? APP_CONFIG.gasBackendUrl : APP_CONFIG.backendUrl || '').trim();
+}
+function backendConfigError() {
+  return backendMode() === 'gas'
+    ? 'URL deployment Apps Script belum diisi pada konfigurasi frontend.'
+    : 'URL API backend belum diisi pada konfigurasi frontend. Isi APP_CONFIG.backendUrl di index.html.';
+}
 function configuredBackend() {
+  const raw = activeBackendUrl();
+  if (!raw) return false;
+  if (backendMode() === 'gas') {
+    try {
+      const url = new URL(raw);
+      const validPath =
+        /^\/macros\/s\/[^/]+\/exec\/?$/.test(url.pathname) ||
+        /^\/a\/macros\/[^/]+\/s\/[^/]+\/exec\/?$/.test(url.pathname);
+      return url.protocol === 'https:' &&
+        url.hostname.toLowerCase() === 'script.google.com' &&
+        validPath;
+    } catch (error) {
+      return false;
+    }
+  }
   try {
-    const url = new URL(String(APP_CONFIG.backendUrl || '').trim());
-
-    const validPath =
-      /^\/macros\/s\/[^/]+\/exec\/?$/.test(url.pathname) ||
-      /^\/a\/macros\/[^/]+\/s\/[^/]+\/exec\/?$/.test(url.pathname);
-
-    return url.protocol === 'https:' &&
-      url.hostname.toLowerCase() === 'script.google.com' &&
-      validPath;
+    // Jalur relatif (/api) hanya berlaku saat halaman dilayani dari origin yang sama (Vercel).
+    if (raw.charAt(0) === '/' && /\.github\.io$/i.test(window.location.hostname)) return false;
+    const url = new URL(raw, window.location.origin);
+    const isLocalHttp = url.protocol === 'http:' && /^(localhost|127\.0\.0\.1)$/i.test(url.hostname);
+    return url.protocol === 'https:' || url.origin === window.location.origin || isLocalHttp;
   } catch (error) {
     return false;
   }
@@ -613,17 +637,64 @@ function waitForMessage(requestId, timeoutMs) {
     state.pending.set(requestId, { resolve, reject, timeout });
   });
 }
-function bootstrap() {
-  if (!configuredBackend()) return Promise.reject(new Error('URL deployment Apps Script belum diisi pada konfigurasi front end.'));
-  if (state.bootstrapPromise) return state.bootstrapPromise;
-
+function bootstrapGas_() {
   const requestId = newRequestId();
   const response = waitForMessage(requestId, 30000);
   frame.src = frameUrl(requestId);
-
-  const bootstrapRequest = response.then((payload) => {
+  return response.then((payload) => {
     if (!payload || !payload.csrfToken) throw new Error('Sesi backend tidak dapat dibuat.');
     state.csrfToken = payload.csrfToken;
+    return true;
+  });
+}
+
+// Transport JSON untuk API Neon (Vercel Functions): POST { action, payload, csrfToken, sessionToken }.
+async function jsonRequest(action, payload, timeoutMs) {
+  const controller = typeof AbortController === 'function' ? new AbortController() : null;
+  const timer = setTimeout(() => { if (controller) controller.abort(); }, timeoutMs || 45000);
+  try {
+    const body = { action: action, payload: payload || {} };
+    if (state.csrfToken) body.csrfToken = state.csrfToken;
+    if (state.session && state.session.token) body.sessionToken = state.session.token;
+    let httpResponse;
+    try {
+      httpResponse = await fetch(activeBackendUrl(), {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: controller ? controller.signal : undefined
+      });
+    } catch (error) {
+      throw new Error(error && error.name === 'AbortError' ? 'Backend belum merespons. Coba lagi.' : 'Tidak dapat menghubungi backend API.');
+    }
+    let result = null;
+    try { result = await httpResponse.json(); } catch (error) { result = null; }
+    if (!result || typeof result !== 'object') throw new Error('Respons backend API tidak valid.');
+    if (result.csrfToken) state.csrfToken = result.csrfToken;
+    if (!result.ok) {
+      const error = new Error(result.error || 'Permintaan backend gagal.');
+      error.code = result.code || '';
+      throw error;
+    }
+    if (result.kind !== 'bootstrap') {
+      state.connected = true;
+      setConnection('ready', 'Terhubung');
+    }
+    return result;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function bootstrap() {
+  if (!configuredBackend()) return Promise.reject(new Error(backendConfigError()));
+  if (state.bootstrapPromise) return state.bootstrapPromise;
+
+  const run = backendMode() === 'gas'
+    ? bootstrapGas_()
+    : jsonRequest('bootstrap', {}, 30000);
+  const bootstrapRequest = run.then((result) => {
+    if (!result || !result.csrfToken) throw new Error('Sesi backend tidak dapat dibuat.');
     state.connected = true;
     setConnection('ready', 'Terhubung');
     return true;
@@ -675,7 +746,9 @@ async function postFormNow(action, payload, timeoutMs) {
 }
 
 function postForm(action, payload, timeoutMs) {
-  const run = () => postFormNow(action, payload, timeoutMs);
+  const run = () => (backendMode() === 'gas'
+    ? postFormNow(action, payload, timeoutMs)
+    : jsonRequest(action, payload, timeoutMs));
   const task = state.apiQueue.then(run, run);
   state.apiQueue = task.then(() => undefined, () => undefined);
   return task;
@@ -1114,11 +1187,11 @@ async function loadData(options) {
 
   if (!configuredBackend()) {
     setConnection('error', 'Backend belum disetel');
-    showNotice('Isi URL deployment Apps Script pada APP_CONFIG.backendUrl sebelum memublikasikan front end.', 'error');
+    showNotice(backendConfigError(), 'error');
     setLoading(false);
     $('#emptyState').classList.remove('hidden');
     $('#emptyTitle').textContent = 'Konfigurasi backend belum lengkap';
-    $('#emptyCopy').textContent = 'Simpan URL deployment Apps Script pada file index.html, lalu publikasikan ulang GitHub Pages.';
+    $('#emptyCopy').textContent = 'Periksa APP_CONFIG.backendMode dan APP_CONFIG.backendUrl pada file index.html, lalu publikasikan ulang.';
     return false;
   }
 
@@ -1219,7 +1292,7 @@ async function loadData(options) {
     state.connected = false;
     state.csrfToken = '';
     setConnection('error', 'Tidak terhubung');
-    showNotice(error.message + ' Jika diminta login, gunakan “Buka login backend”, lalu muat ulang.', 'error');
+    showNotice(error.message + (backendMode() === 'gas' ? ' Jika diminta login, gunakan “Buka login backend”, lalu muat ulang.' : ''), 'error');
     if (refreshMeta) refreshMeta.textContent = 'Refresh gagal · ' + refreshClockLabel() + ' WIB';
     return false;
   } finally {
@@ -2396,8 +2469,10 @@ $('#runnerForm').addEventListener('submit', submitRunnerLogin);
 $('#picForm').addEventListener('submit', submitPicLogin);
 
 if (configuredBackend()) {
-  $('#openBackend').href = APP_CONFIG.backendUrl;
-  $('#openBackend').classList.remove('hidden');
+  if (backendMode() === 'gas') {
+    $('#openBackend').href = activeBackendUrl();
+    $('#openBackend').classList.remove('hidden');
+  }
   setConnection('', 'Menghubungkan…');
   startAutoRefresh();
   bootstrap().then(() => {
@@ -2419,11 +2494,11 @@ if (configuredBackend()) {
     return loadData();
   }).catch((error) => {
     setConnection('error', 'Perlu login');
-    showLoginScreen(error.message + ' Jika diminta login, buka "Buka login backend" lalu muat ulang halaman.');
+    showLoginScreen(error.message + (backendMode() === 'gas' ? ' Jika diminta login, buka "Buka login backend" lalu muat ulang halaman.' : ''));
   });
 } else {
   setConnection('error', 'Backend belum disetel');
-  showLoginScreen('URL backend belum diisi pada konfigurasi frontend.');
+  showLoginScreen(backendConfigError());
 }
 </script>
 </body>
