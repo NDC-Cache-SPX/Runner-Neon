@@ -1179,6 +1179,21 @@ function refreshClockLabel() {
     pick('hour') + ':' + pick('minute') + ':' + pick('second');
 }
 
+function dashboardRequestPayload_() {
+  const isRunnerScope = Boolean(state.session && state.session.role === 'runner');
+  return {
+    page: state.page,
+    pageSize: APP_CONFIG.pageSize,
+    search: state.search,
+    status: state.status,
+    category: state.activeCategory,
+    checklistFilter: state.checklistFilter,
+    bindedFilter: state.bindedFilter,
+    stagingFilter: isRunnerScope ? '' : state.stagingFilter,
+    checkedBy: state.checkedByMe ? getCheckerName() : '',
+    assignedToMe: isRunnerScope && state.runnerTab === 'mine'
+  };
+}
 async function loadData(options) {
   const opts = options || {};
   const silent = Boolean(opts.silent);
@@ -1214,19 +1229,9 @@ async function loadData(options) {
   if (!silent && !state.data) setLoading(true);
 
   try {
-    const isRunnerScope = Boolean(state.session && state.session.role === 'runner');
-    const result = await postForm('getDashboard', {
-      page: state.page,
-      pageSize: APP_CONFIG.pageSize,
-      search: state.search,
-      status: state.status,
-      category: state.activeCategory,
-      checklistFilter: state.checklistFilter,
-      bindedFilter: state.bindedFilter,
-      stagingFilter: isRunnerScope ? '' : state.stagingFilter,
-      checkedBy: state.checkedByMe ? getCheckerName() : '',
-      assignedToMe: isRunnerScope && state.runnerTab === 'mine'
-    }, 60000);
+    const result = opts.preloaded
+      ? { data: opts.preloaded }
+      : await postForm('getDashboard', dashboardRequestPayload_(), 60000);
 
     // A read started before an operator write may return an older snapshot.
     if (state.mutationsInFlight > 0 || queryRevision !== state.queryRevision) {
@@ -1722,32 +1727,23 @@ async function assignCheckedStaging_() {
   if (!checked.length) { state.pickNotice = 'Centang minimal satu staging.'; state.pickNoticeIsError = true; renderPickBulk_(); return; }
   if (!runner) { state.pickNotice = 'Pilih runner terlebih dahulu.'; state.pickNoticeIsError = true; renderPickBulk_(); return; }
   state.pickBusy = true;
-  state.pickNotice = '';
+  state.pickNotice = 'Membagikan ' + formatNumber(checked.length) + ' staging…';
   state.pickNoticeIsError = false;
   renderAssignPanel();
-  const done = [];
-  const skipped = [];
-  let totalTasks = 0;
-  let changed = false;
-  let current = '';
   try {
-    for (let index = 0; index < checked.length; index += 1) {
-      current = checked[index].name;
-      state.pickNotice = 'Membagikan staging ' + current + ' (' + (index + 1) + '/' + checked.length + ')…';
-      renderPickNotice_();
-      const response = await postForm('getStagingTasks', { stagingArea: current }, 45000);
-      const tasks = response.data && Array.isArray(response.data.tasks) ? response.data.tasks : [];
-      if (!tasks.length) { skipped.push(current); continue; }
-      await postForm('assignTasks', {
-        stagingArea: current,
-        deadline: state.assignDeadline || '',
-        mode: 'Checklist staging',
-        groups: [{ runnerName: runner.name, runnerOpsId: runner.opsId, ids: tasks.map((task) => task.id) }]
-      }, 60000);
-      done.push(current);
-      totalTasks += tasks.length;
-      changed = true;
-    }
+    const response = await postForm('assignStagingTasks', {
+      stagingAreas: checked.map((area) => area.name),
+      runnerName: runner.name,
+      runnerOpsId: runner.opsId,
+      deadline: state.assignDeadline || '',
+      mode: 'Checklist staging',
+      dashboard: dashboardRequestPayload_()
+    }, 90000);
+    const data = (response && response.data) || {};
+    const done = Array.isArray(data.done) ? data.done : [];
+    const skipped = Array.isArray(data.skipped) ? data.skipped : [];
+    const totalTasks = Number(data.assigned || 0);
+    const changed = done.length > 0;
     state.pickBusy = false;
     state.assignPickChecked = {};
     state.assignTasks = null;
@@ -1759,20 +1755,16 @@ async function assignCheckedStaging_() {
     state.pickNoticeIsError = false;
     if (changed) {
       toast('Tugas dibagikan ke runner.');
-      await loadData({ manual: true, keepNotice: true });
+      await loadData({ manual: true, keepNotice: true, preloaded: data.dashboard });
     }
     if (state.assignArea) await loadStagingTasks(state.assignArea);
     else renderAssignPanel();
   } catch (error) {
     state.pickBusy = false;
     if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
-    state.pickNotice = 'Staging ' + current + ' gagal dibagikan' + (done.length ? ' setelah ' + formatNumber(done.length) + ' staging berhasil' : '') + ': ' + (error && error.message ? error.message : 'Coba lagi.');
+    state.pickNotice = 'Gagal membagikan staging: ' + (error && error.message ? error.message : 'Coba lagi.') + ' Tidak ada tugas yang tersimpan.';
     state.pickNoticeIsError = true;
     toast('Tugas belum tersimpan.');
-    if (changed) {
-      state.assignTasks = null;
-      await loadData({ manual: true, keepNotice: true });
-    }
     renderAssignPanel();
   }
 }
