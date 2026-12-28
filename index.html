@@ -1,0 +1,2430 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0a9d5d">
+  <meta name="description" content="Monitoring Cache Order Task untuk operasi Surabaya RDC">
+  <title>Cache Order Task — Cache Ops</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230a9d5d'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='30' font-weight='700' fill='%23fff' text-anchor='middle'%3ECO%3C/text%3E%3C/svg%3E">
+  <style>
+    :root{--green:#0a9d5d;--green-dark:#087a48;--ink:#17382a;--muted:#738078;--line:#e4ebe7;--bg:#f5f8f6;--panel:#fff;--soft:#eaf7ef;--shadow:0 8px 24px rgba(24,62,43,.055);--danger:#b42318;--warn:#916516}
+    *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+    .topbar{height:66px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 max(22px,calc((100vw - 1360px)/2))}.brand{display:flex;align-items:center;gap:11px;font-weight:760;font-size:15px}.brand-icon{width:38px;height:38px;border-radius:12px;background:var(--green);display:grid;place-items:center;color:#fff;font-weight:850;letter-spacing:-1px}.brand small{display:block;color:var(--muted);font-size:12px;font-weight:650;margin-top:2px;letter-spacing:.6px}.top-right{display:flex;align-items:center;gap:10px}.conn{display:flex;align-items:center;gap:7px;font-size:12px;color:#64736a;background:#f4f7f5;border-radius:20px;padding:7px 10px}.conn-dot{width:7px;height:7px;border-radius:50%;background:#a0aaa4}.conn.ready .conn-dot{background:#18a566}.conn.error .conn-dot{background:#d34436}.top-right a{font-size:12px;color:#607168;text-decoration:none}.top-right a:hover{text-decoration:underline}
+    main{max-width:1360px;margin:0 auto;padding:25px 0 42px}.title-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-bottom:18px}h1{font-size:28px;letter-spacing:-.7px;margin:0 0 5px;font-weight:790}.subtitle{color:var(--muted);margin:0;font-size:13px}.primary,.secondary,.pager button{border:0;border-radius:10px;font:700 12px inherit;cursor:pointer;transition:.15s ease}.primary{color:#fff;background:var(--green);padding:11px 15px;white-space:nowrap;box-shadow:0 3px 9px #0a9d5d24}.primary:hover{background:var(--green-dark)}.primary:disabled{opacity:.55;cursor:wait}.secondary{background:#fff;border:1px solid var(--line);color:#52675c;padding:9px 12px}.secondary:hover{border-color:#9ac9aa;background:#fafffb}
+    .rule{display:flex;gap:13px;align-items:flex-start;background:linear-gradient(110deg,#eaf8ef,#f5fbf7);border:1px solid #d6eddf;border-radius:13px;padding:14px 17px;margin-bottom:15px}.rule-icon{flex:none;width:34px;height:34px;border-radius:10px;background:#d5f1df;color:var(--green-dark);display:grid;place-items:center;font-size:18px;font-weight:800}.rule-title{font-weight:760;margin:0 0 4px;font-size:13px}.rule-copy{margin:0;color:#52675c;line-height:1.5;font-size:12px}.rule-copy strong{color:#214a34}.rule-note{font-size:12px;color:#718078;margin-top:5px}
+    .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:16px}.stat{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:13px 16px;box-shadow:var(--shadow);min-height:84px}.stat-label{color:var(--muted);font-size:12px;font-weight:660;display:flex;align-items:center;gap:8px}.dot{width:8px;height:8px;border-radius:50%;background:var(--green)}.stat-value{font-size:23px;font-weight:790;letter-spacing:-.4px;margin:5px 0 1px}.stat-sub{font-size:12px;color:#8a958e}
+    .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);overflow:hidden}.card-head{display:flex;align-items:center;justify-content:space-between;padding:15px 18px 8px;gap:10px}.card-heading{min-width:0}.card-actions{display:flex;align-items:center;gap:8px;flex:none}.refresh-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}.refresh-btn:disabled{opacity:.62;cursor:wait}.refresh-icon{display:inline-block;font-size:15px;line-height:1}.refresh-btn.is-refreshing .refresh-icon{animation:refreshSpin .8s linear infinite}.refresh-meta{margin-top:3px;font-size:11px;color:var(--muted)}@keyframes refreshSpin{to{transform:rotate(360deg)}}.card-title{font-size:16px;font-weight:770;margin:0 0 3px}.card-sub{font-size:12px;color:var(--muted)}.active-filter{display:inline-flex;align-items:center;gap:7px;border-radius:30px;background:#edf8f1;color:var(--green-dark);padding:7px 10px;font-weight:700;font-size:12px;white-space:nowrap}.active-filter b{width:7px;height:7px;border-radius:50%;background:var(--green)}
+    .toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;padding:8px 18px 13px}.search{height:37px;display:flex;align-items:center;gap:8px;border:1px solid #dfe7e2;border-radius:9px;padding:0 11px;flex:1 1 235px;max-width:345px;color:#8a968e}.search input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}.toolbar select{height:37px;border:1px solid #dfe7e2;border-radius:9px;background:#fff;padding:0 10px;color:#44574d;font:inherit;font-size:12px;min-width:120px}.sort-pill{display:inline-flex;align-items:center;gap:6px;height:37px;padding:0 2px;color:#5a6d62;font-size:12px;font-weight:600;white-space:nowrap}.sort-arrow{color:var(--green);font-size:15px;font-weight:800}.filter-tabs{display:flex;align-items:center;gap:5px;padding:3px;background:#f1f5f2;border-radius:10px;overflow-x:auto;max-width:100%}.filter-btn{border:0;background:transparent;border-radius:8px;color:#64736a;padding:8px 10px;font:650 12px inherit;white-space:nowrap;cursor:pointer}.filter-btn.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(28,65,45,.10)}.filter-btn:focus-visible,.primary:focus-visible,.secondary:focus-visible,.pager button:focus-visible{outline:2px solid #57b985;outline-offset:2px}.filter-btn .count{opacity:.68;font-weight:600;margin-left:3px}.toolbar-count{margin-left:auto;color:#7d8a82;font-size:12px;white-space:nowrap}
+    .table-scroll{overflow:auto;max-height:min(72vh,760px);border-top:1px solid var(--line)}table{border-collapse:collapse;min-width:1140px;width:100%;font-size:12px}thead{background:#f7faf8}th{position:sticky;top:0;z-index:2;background:#f7faf8;text-align:left;color:#66756c;font-size:11px;font-weight:730;letter-spacing:.2px;padding:11px 10px;border-bottom:1px solid var(--line);white-space:nowrap}th:first-child,td:first-child{position:sticky;left:0;z-index:1;background:#fff;box-shadow:1px 0 0 var(--line)}thead th:first-child{z-index:3;background:#f7faf8}tbody tr:hover td:first-child{background:#fbfdfb}th.binded-head{color:var(--green-dark)}td{padding:11px 10px;border-bottom:1px solid #edf1ee;white-space:nowrap;color:#3b4d43}tbody tr:last-child td{border-bottom:0}tbody tr:hover{background:#fbfdfb}.id-cell{color:#07864f;font-weight:760;letter-spacing:.1px}.num{font-variant-numeric:tabular-nums;color:#4a5b51}.binded-num{font-weight:780;color:var(--green-dark)}.operator{max-width:148px;overflow:hidden;text-overflow:ellipsis}.time{color:#637169;font-variant-numeric:tabular-nums}.status{padding:5px 8px;border-radius:20px;font-size:11px;font-weight:760;display:inline-block}.status.packed{background:#e9f7ef;color:var(--green-dark)}.status.other{background:#f1f4f2;color:#647169}.category-tag{display:inline-block;margin-right:3px;padding:4px 7px;border-radius:16px;font-size:11px;font-weight:720;white-space:nowrap}.tag-thin{background:#fff6e7;color:#946315}.tag-bulky{background:#f2edff;color:#6747a5}.tag-liquid{background:#e8f4ff;color:#276892}.tag-regular{background:#edf2ef;color:#52675c}.tag-mesin{background:#fff4df;color:#946315}.tag-kaca{background:#e8f4ff;color:#276892}.tag-quran{background:#f1ecff;color:#6747a5}.tag-neutral{background:#f1f4f2;color:#647169}.check-cell{text-align:center}.check-wrap{display:inline-flex;cursor:pointer;align-items:center;justify-content:center;gap:6px}.check-wrap input{accent-color:var(--green);width:16px;height:16px;margin:0}.check-wrap input:disabled{opacity:.55;cursor:wait}.check-by{font-size:11px;color:#6c7b72;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500}
+    .mobile-list{display:none}.empty{padding:35px 18px;text-align:center;color:#6c7a71;font-size:12px}.empty strong{display:block;color:#304c3a;font-size:14px;margin-bottom:5px}.table-foot{display:flex;justify-content:space-between;align-items:center;padding:11px 18px;background:#fcfdfc;border-top:1px solid var(--line);color:#7b8981;font-size:12px;gap:12px}.foot-note{display:flex;gap:8px;align-items:center;line-height:1.35}.foot-icon{color:var(--green);font-size:13px}.pager{display:flex;align-items:center;gap:6px}.pager button{padding:7px 10px;border:1px solid #e2e9e4;background:#fff;color:#52675c;font-size:12px}.pager button:hover:not(:disabled){background:#edf8f1;border-color:#d7efe0;color:var(--green-dark)}.pager button:disabled{opacity:.45;cursor:default}.pager span{padding:0 5px;white-space:nowrap}.pager-jump{display:inline-flex;align-items:center;gap:5px}.pager-jump input{width:56px;height:30px;border:1px solid #e2e9e4;border-radius:7px;text-align:center;font:inherit;font-size:11px;color:#3b4d43;padding:0 4px}
+    .notice{display:none;border:1px solid #f1d2ac;background:#fff8ed;color:#73521d;border-radius:10px;padding:10px 13px;margin:0 18px 12px;font-size:12px;line-height:1.45}.notice.show{display:block}.notice.error{border-color:#f0c8c5;background:#fff3f2;color:#8a251c}.notice a{color:inherit;font-weight:700}.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#18382a;color:#fff;padding:10px 14px;border-radius:10px;box-shadow:0 8px 24px rgba(0,0,0,.18);font-size:12px;display:none;align-items:center;gap:12px;z-index:30;max-width:min(92vw,560px)}.toast.show{display:flex}.toast-action{border:0;border-radius:7px;background:#fff;color:#0a6b40;font:700 12px inherit;padding:6px 10px;cursor:pointer;flex:none}.toast-action:hover{background:#e6f7ee}.modal-backdrop{position:fixed;inset:0;background:rgba(16,38,28,.46);display:none;align-items:center;justify-content:center;padding:16px;z-index:25}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}.modal h3{margin:0 0 8px;font-size:16px}.modal p{margin:0 0 8px;color:#46594f;font-size:12px;line-height:1.5}.modal .modal-file{background:#f5f8f6;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-weight:700;color:#17382a;word-break:break-all}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hidden{display:none!important}.file-label{display:inline-flex;align-items:center;gap:7px}.loading{padding:24px;text-align:center;color:#728078;font-size:12px}.preview-note{margin-top:10px;color:#89958e;font-size:11px;text-align:right}
+    .checklist-filter-wrap{flex:1 1 100%;display:flex;align-items:center;gap:9px;min-width:0}.checklist-filter-tabs{display:flex;align-items:center;gap:5px;padding:3px;background:#eaf7ef;border:1px solid #d7ecde;border-radius:10px;overflow-x:auto;max-width:100%}.checklist-btn{border:0;background:transparent;border-radius:8px;color:#52705e;padding:8px 11px;font:650 12px inherit;white-space:nowrap;cursor:pointer}.checklist-btn.active{background:#fff;color:var(--green-dark);box-shadow:0 1px 5px rgba(28,65,45,.10)}.checklist-btn:focus-visible{outline:2px solid #57b985;outline-offset:2px}.checklist-btn .count{opacity:.7;font-weight:650;margin-left:3px}.checklist-filter-hint{font-size:11px;color:#7a8980;line-height:1.4}
+    .binded-toggle{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.binded-toggle .bind-state{font-weight:800;color:var(--green-dark)}.binded-toggle[aria-expanded="true"]{border-color:#9ac9aa;background:#f0faf4;color:var(--green-dark)}.binded-filter-panel.collapsed{display:none}.binded-filter-panel{flex:1 1 100%;display:grid;gap:7px;padding:9px 11px;background:#f9fbfa;border:1px solid #e5ece7;border-radius:10px;min-width:0}.binded-filter-heading{display:flex;align-items:baseline;gap:8px}.binded-filter-heading strong{font-size:12px;color:#425a4a}.binded-filter-heading span,.binded-filter-note{font-size:11px;color:#7a8980;line-height:1.4}.binded-filter-controls{display:flex;align-items:flex-end;gap:7px;flex-wrap:wrap}.binded-mode-label,.binded-control-group>label{display:grid;gap:4px;font-size:11px;color:#68776e}.binded-mode-label select,.binded-control-group input{height:32px;min-width:135px;padding:0 8px;border:1px solid #dfe7e2;border-radius:7px;background:#fff;color:#40574a;font:inherit;font-size:11px}.binded-control-group{display:flex;align-items:flex-end;gap:6px;flex-wrap:wrap}.binded-control-group label{display:grid;gap:4px;font-size:11px;color:#68776e}.binded-control-group input{min-width:75px;width:80px}.binded-to{font-size:11px;color:#78857d;padding-bottom:9px}.binded-apply,.binded-reset{height:32px;padding:0 9px;font-size:11px}.binded-example{font-size:11px;color:var(--green-dark);padding-bottom:8px;white-space:nowrap}.binded-presets{display:flex;align-items:center;gap:5px;flex-wrap:wrap;font-size:11px;color:#7a8980}.binded-presets button{border:1px solid #dbe9df;background:#fff;color:#286844;border-radius:14px;padding:4px 8px;font:700 11px inherit;cursor:pointer}.binded-presets button:hover{background:#edf8f1}.binded-filter-note{font-size:11px}.binded-filter-summary{font-weight:750;color:#35694a}.binded-filter-panel .modal-backdrop{position:fixed;inset:0;background:rgba(16,38,28,.46);display:none;align-items:center;justify-content:center;padding:16px;z-index:25}.modal-backdrop.show{display:flex}.modal{background:#fff;border-radius:14px;max-width:460px;width:100%;padding:20px;box-shadow:0 18px 50px rgba(0,0,0,.22)}.modal h3{margin:0 0 8px;font-size:16px}.modal p{margin:0 0 8px;color:#46594f;font-size:12px;line-height:1.5}.modal .modal-file{background:#f5f8f6;border:1px solid var(--line);border-radius:9px;padding:9px 11px;font-weight:700;color:#17382a;word-break:break-all}.modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}.hidden{display:none!important}
+    @media(max-width:1400px){main{margin:0 22px}}
+    @media(max-width:760px){.card-head{flex-wrap:wrap}.card-heading{flex:1 1 100%}.card-actions{width:100%;justify-content:space-between}.refresh-btn{padding:7px 9px;font-size:11px}.refresh-meta{font-size:11px}.topbar{height:58px;padding:0 14px}.brand{font-size:13px;gap:8px}.brand-icon{width:34px;height:34px;border-radius:10px}.brand small{font-size:11px}.top-right a{display:inline;font-size:11px;max-width:92px;line-height:1.25;text-align:right}.conn{font-size:11px;padding:6px 8px}main{margin:0;padding:17px 12px 28px}.title-row{align-items:center;margin-bottom:13px}h1{font-size:23px;margin-bottom:4px}.subtitle{font-size:12px;max-width:265px;line-height:1.4}.primary{padding:9px 10px;font-size:12px}.rule{padding:12px;gap:10px;margin-bottom:12px}.rule-icon{width:30px;height:30px;border-radius:9px;font-size:15px}.rule-title{font-size:12px}.rule-copy{font-size:12px}.rule-note{font-size:11px;line-height:1.4}.stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}.stat{padding:10px 11px;min-height:72px;border-radius:11px}.stat:last-child{grid-column:auto;min-height:72px}.stat-label{font-size:11px;gap:6px}.dot{width:7px;height:7px}.stat-value{font-size:20px;margin:3px 0 0}.stat-sub{font-size:11px}.card{border-radius:12px}.card-head{padding:13px 13px 8px;align-items:flex-start;gap:8px}.card-title{font-size:14px}.card-sub{font-size:11px;line-height:1.4}.active-filter{font-size:11px;padding:6px 7px}.toolbar{padding:7px 12px 11px;gap:7px}.search{flex-basis:100%;max-width:none;height:37px}.toolbar select{flex:1;min-width:0;height:36px;font-size:12px}.sort-pill{height:36px;padding:0 8px;font-size:11px}.binded-filter-panel{order:4;width:100%;padding:9px}.binded-filter-heading{display:block}.binded-filter-heading span{display:block;margin-top:2px}.binded-filter-controls{align-items:flex-end}.binded-mode-label{flex:1 1 100%}.binded-mode-label select{width:100%}.binded-control-group{width:100%}.binded-control-group label{flex:0 0 70px}.binded-control-group input{width:100%;min-width:0}.binded-control-group .binded-apply{flex:1}.binded-reset{margin-left:auto}.binded-filter-note{font-size:11px}.checklist-filter-wrap{order:3;display:block;width:100%}.checklist-filter-tabs{width:100%;justify-content:space-between}.checklist-btn{flex:1;padding:8px 7px;font-size:11px}.checklist-filter-hint{margin:5px 2px 0;font-size:11px}.filter-tabs{order:4;width:100%;justify-content:flex-start}.filter-btn{padding:8px 9px;font-size:11px}.checker-field{order:2;flex:1 1 100%;min-width:0;height:36px}.toolbar-count{order:5;margin-left:0;width:100%;font-size:11px}.table-scroll{display:none}.mobile-list{display:grid;gap:9px;padding:0 10px 10px}.mobile-card{border:1px solid #e8eeea;border-radius:11px;padding:11px;background:#fff}.m-head{display:flex;align-items:flex-start;justify-content:space-between;gap:6px}.m-id{font-size:12px;line-height:1.35;color:var(--green-dark);font-weight:780;word-break:break-word}.m-status{flex:none}.m-tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.m-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-top:10px}.m-metric{background:#f7faf8;border-radius:8px;padding:7px 6px;min-width:0}.m-label{font-size:11px;color:#829087;margin-bottom:4px}.m-value{font-size:12px;font-weight:700;color:#41564a;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-value.emph{font-size:13px;color:var(--green-dark)}.m-person{margin-top:9px;font-size:11px;color:#53665b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m-time{display:flex;justify-content:space-between;gap:5px;margin-top:6px;font-size:11px;color:#748178}.m-foot{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:9px;padding-top:8px;border-top:1px solid #eef2ef}.m-remark{font-size:11px;color:#718078;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:58%}.m-check{font-size:11px;color:#52675c;white-space:nowrap}.m-check input{width:15px;height:15px;vertical-align:middle;margin:0 3px 0 0;accent-color:var(--green)}.table-foot{padding:10px 12px;font-size:11px;align-items:flex-start;flex-direction:column}.foot-note{line-height:1.35}.preview-note{text-align:left;font-size:11px;line-height:1.45;margin-top:9px}.notice{margin:0 12px 10px}.pager{align-self:flex-end}}
+    @media(max-width:370px){.m-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.active-filter{display:none}.primary{font-size:11px;padding:8px}.sort-pill{font-size:11px}}
+    .checker-field{display:flex;align-items:center;gap:6px;height:37px;border:1px solid #dfe7e2;border-radius:9px;background:#fff;padding:0 10px;font-size:12px;color:#64736a;flex:0 1 210px;min-width:170px}.checker-field input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}.checker-field:focus-within{border-color:#9ac9aa}.checker-field.is-missing{border-color:#d9928a;background:#fff6f5}
+    .toolbar select.staging-select{max-width:230px;font-weight:650}.toolbar select.staging-select.is-active{border-color:#9ac9aa;background:#f0faf4;color:var(--green-dark);font-weight:750}
+    @media(max-width:760px){.toolbar select.staging-select{max-width:none;flex:1 1 calc(50% - 4px)}}
+    .stats.has-progress{grid-template-columns:repeat(3,minmax(0,1fr))}
+    .progress-bar{height:8px;border-radius:99px;background:#e8f1eb;overflow:hidden;margin:7px 0 5px}.progress-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#0a9d5d,#54b880);transition:width .25s ease}
+    .staging-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:0 18px 11px}.staging-tools{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-left:auto}
+    .staging-chip{border:1px solid #d7ecde;background:#fff;color:#286844;border-radius:16px;padding:6px 10px;font:700 11px inherit;cursor:pointer;white-space:nowrap}.staging-chip:hover{background:#edf8f1}.staging-chip.active{background:var(--green);border-color:var(--green);color:#fff}
+    .staging-toggle{border:1px solid #dbe9df;background:#fff;color:#4c6156;border-radius:16px;padding:6px 10px;font:700 11px inherit;cursor:pointer;white-space:nowrap}.staging-toggle:hover{background:#edf8f1}.staging-toggle.is-on{border-color:#9ac9aa;background:#f0faf4;color:var(--green-dark)}
+    .check-my-toggle{margin-top:2px}
+    .area-load{padding:14px 18px 16px;margin-bottom:16px}.area-load-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.area-load-head h2{margin:0;font-size:14px;font-weight:770}.area-load-head span{font-size:11px;color:var(--muted)}
+    .area-load-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 18px;max-height:260px;overflow:auto}
+    .area-row{display:grid;gap:4px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fcfdfc;cursor:pointer;text-align:left;font:inherit}.area-row:hover{border-color:#9ac9aa;background:#f6fbf8}.area-row.active{border-color:#0a9d5d;background:#f0faf4}
+    .area-row-top{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:700;color:#2f4a3b}.area-row-top span{font-weight:600;color:#6b7a71;font-size:11px;white-space:nowrap}
+    .area-row-bar{height:6px;border-radius:99px;background:#e9f1ec;overflow:hidden}.area-row-bar span{display:block;height:100%;border-radius:99px;background:#54b880}
+    .area-row-sub{font-size:11px;color:#89958e}
+    .row-new td{background:#fffbea!important;transition:background .8s ease}.row-new td:first-child{background:#fffbea!important}
+    .mobile-card.new{background:#fffbea}
+    .shift-list{display:grid;gap:8px;max-height:55vh;overflow:auto;margin-top:10px}.shift-area{border:1px solid var(--line);border-radius:10px;padding:9px 11px}.shift-area-head{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:750;color:#2f4a3b}.shift-area-head span{font-weight:600;color:#6b6f66;font-size:11px;white-space:nowrap}.shift-checkers{margin-top:4px;font-size:11px;color:#5e6f64;line-height:1.5}#shiftModal .modal{max-width:520px}
+    @media(max-width:760px){.stats.has-progress{grid-template-columns:repeat(2,minmax(0,1fr))}.stat-progress{grid-column:1/-1}.staging-bar{padding:0 12px 11px}.staging-tools{margin-left:0}.area-load{padding:12px}.area-load-grid{grid-template-columns:1fr;max-height:220px}.checklist-filter-wrap{flex-wrap:wrap}}
+    /* Peran, login, dan Tugas PIC */
+    .session-area{display:flex;align-items:center;gap:8px}
+    .role-pill{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:750;border-radius:20px;padding:7px 11px;background:#edf8f1;color:var(--green-dark)}.role-pill.pic{background:#eef4ff;color:#274d8f}.role-pill i{width:7px;height:7px;border-radius:50%;background:currentColor}
+    .role-user{font-size:12px;color:#5d6f64;font-weight:650}.logout-btn{border:1px solid var(--line);background:#fff;color:#52675c;border-radius:9px;padding:7px 11px;font:700 12px inherit;cursor:pointer}.logout-btn:hover{border-color:#9ac9aa;background:#fafffb}
+    .login-wrap{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:28px 16px}.login-card{background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(24,62,43,.08);width:100%;max-width:420px;padding:24px}.login-card h1{font-size:22px;margin:0 0 6px}.login-card p.lead{color:var(--muted);font-size:12px;margin:0 0 16px;line-height:1.5}
+    .role-tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}.role-tab{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 8px;font:700 12px inherit;color:#5f7066;cursor:pointer}.role-tab.active{border-color:#7cc79a;background:#f0faf4;color:var(--green-dark)}.role-tab.pic.active{border-color:#a9c0ea;background:#f2f7ff;color:#274d8f}
+    .field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:12px;font-weight:700;color:#40574a}.field input{height:40px;border:1px solid #dfe7e2;border-radius:9px;padding:0 11px;font:inherit;font-size:13px;color:var(--ink);width:100%;outline:0}.field input:focus{border-color:#7cc79a;box-shadow:0 0 0 3px #0a9d5d14}.field .hint{font-size:11px;color:#8a958e}
+    .form-error{display:none;border:1px solid #f0c8c5;background:#fff3f2;color:#8a251c;border-radius:9px;padding:9px 11px;font-size:12px;margin-bottom:12px}.form-error.show{display:block}
+    .login-note{margin-top:14px;padding:10px 12px;border:1px dashed #cfdcd4;border-radius:10px;background:#f9fbfa;font-size:11px;color:#64756b;line-height:1.55}.login-note b{color:#35513f}.login-foot{margin-top:16px;text-align:center;font-size:11px;color:#90a097}
+    .locked-note{display:inline-flex;align-items:center;gap:6px;border-radius:16px;background:#edf8f1;color:var(--green-dark);padding:6px 10px;font-size:11px;font-weight:700;white-space:nowrap}
+    .assign-body{padding:0 18px 16px}.letter-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-bottom:11px}.letter-btn{min-width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:#fff;font:800 12px inherit;color:#4c6156;cursor:pointer;padding:0 9px}.letter-btn.active{background:#274d8f;border-color:#274d8f;color:#fff}
+    .pick-list{display:grid;gap:8px}.pick-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border:1px solid var(--line);border-radius:10px;padding:9px 12px;background:#fcfdfc;flex-wrap:wrap}.pick-row.active{border-color:#7d9fd8;background:#f5f9ff}
+    .pick-name{font-weight:770;font-size:13px}.pick-meta{font-size:11px;color:var(--muted)}.pick-badge{display:inline-block;margin-left:6px;border-radius:12px;padding:2px 7px;background:#eef4ff;color:#274d8f;font-size:10px;font-weight:750}
+    .assign-btn{border:0;border-radius:9px;background:#274d8f;color:#fff;font:700 12px inherit;padding:8px 12px;cursor:pointer}.assign-btn:hover{background:#1e3c72}.assign-btn:disabled{opacity:.6;cursor:wait}
+    .assign-box{margin-top:12px;border:1px solid #d6e1f3;background:#f7faff;border-radius:11px;padding:12px}.assign-box h3{margin:0 0 6px;font-size:13px;font-weight:770}
+    .assign-task{display:flex;align-items:center;gap:8px;font-size:12px;padding:6px 0;border-bottom:1px solid #e4ecf8;cursor:pointer}.assign-task:last-of-type{border-bottom:0}.assign-task input{accent-color:#274d8f;width:15px;height:15px}
+    .assign-quick{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0 2px}
+    .assign-controls{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:10px}.assign-controls select{height:36px;border:1px solid #dfe7e2;border-radius:9px;padding:0 9px;font:inherit;font-size:12px;background:#fff}.assign-controls .secondary{height:36px}.assign-controls label{display:inline-flex;align-items:center;gap:6px}.assign-controls input[type="time"]{height:36px;border:1px solid #dfe7e2;border-radius:9px;padding:0 8px;font:inherit;font-size:12px;background:#fff;color:var(--ink)}
+    .assign-notice{margin-top:8px;font-size:12px;color:#087a48;font-weight:700}
+    .pick-tags{display:flex;flex-wrap:wrap;gap:4px}.pick-tags .pick-badge{margin-left:0}
+    #assignPanel,#historyPanel{margin-bottom:0}
+    /* Hero tabs: bagian utama jadi tab horizontal */
+    .hero-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+    .hero-tab{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:#fff;color:#4c6156;border-radius:11px;padding:9px 14px;font:700 12px inherit;cursor:pointer;white-space:nowrap}
+    .hero-tab:hover{border-color:#9ac9aa;background:#f6fbf8}
+    .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 9px #0a9d5d26}
+    .hero-tab:focus-visible{outline:2px solid #57b985;outline-offset:2px}
+    .hero-panel{display:none}.hero-panel.active{display:block}
+    /* Beban area bisa dilipat */
+    .area-load{margin-bottom:16px}.area-load-head{align-items:center;justify-content:space-between;margin-bottom:0}.area-load.collapsed .area-load-grid{display:none}.area-load.collapsed{padding-bottom:14px}
+    .area-load-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.area-load-heading h2{margin:0;font-size:14px;font-weight:770}.area-load-heading span{font-size:11px;color:var(--muted)}
+    .area-load-toggle{height:32px;padding:0 11px;font-size:11px;white-space:nowrap}
+    /* Tugas PIC: cari + halaman staging */
+    .pick-toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:9px}
+    .pick-search{height:34px;display:flex;align-items:center;gap:7px;border:1px solid #dfe7e2;border-radius:9px;padding:0 10px;flex:1 1 190px;max-width:280px;color:#8a968e}.pick-search input{border:0;outline:0;min-width:0;width:100%;font:inherit;font-size:12px;color:var(--ink);background:transparent}
+    .pick-pager{display:flex;align-items:center;gap:6px;margin-left:auto;font-size:11px;color:var(--muted);white-space:nowrap}
+    .pick-pager button{border:1px solid #e2e9e4;background:#fff;color:#52675c;border-radius:8px;padding:6px 9px;font:700 12px inherit;cursor:pointer}.pick-pager button:disabled{opacity:.45;cursor:default}
+    /* Checklist staging per huruf */
+    .pick-list.checklist{max-height:460px;overflow:auto;padding:1px 3px 1px 1px}
+    .pick-checkbox-row{display:flex;align-items:flex-start;gap:9px;flex:1 1 220px;min-width:0;cursor:pointer}
+    .pick-checkbox-row input{accent-color:#274d8f;width:17px;height:17px;margin:2px 0 0;flex:0 0 auto}
+    .pick-checkbox-row>span{min-width:0}
+    .pick-detail-btn{height:34px;padding:0 11px;font-size:11px;white-space:nowrap}
+    .pick-bulk{margin-top:10px;border:1px solid #d6e1f3;border-radius:11px;padding:11px 12px;background:#f7faff}
+    .pick-bulk-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.pick-bulk-head strong{font-size:12px;font-weight:770;color:#274d8f}
+    .pick-bulk-actions{display:flex;gap:6px;margin-left:auto}
+    .pick-bulk .assign-controls{margin-top:8px}
+    /* Input runner di menu PIC */
+    .runner-manage{border:1px solid var(--line);border-radius:11px;padding:11px 12px;margin-bottom:12px;background:#fcfdfc}
+    .runner-manage-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.runner-manage-head strong{font-size:12px;font-weight:770;color:#2f4a3b}.runner-manage-head .pick-meta{display:block;margin-top:2px}
+    .runner-form{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin-top:9px;padding:9px;border:1px solid #d6e1f3;background:#f7faff;border-radius:9px}
+    .runner-form label{display:grid;gap:4px;flex:1 1 150px;font-size:11px;color:#68776e;font-weight:650}
+    .runner-form input{height:34px;border:1px solid #dfe7e2;border-radius:8px;padding:0 9px;font:inherit;font-size:12px;color:var(--ink);background:#fff;min-width:0;width:100%}
+    .runner-form-actions{display:flex;gap:7px;align-items:center}
+    .runner-list{display:grid;gap:6px;margin-top:9px;max-height:210px;overflow:auto}
+    .runner-row{padding:7px 10px}.runner-row-actions{display:flex;gap:6px}.runner-row-actions .secondary{height:30px;padding:0 9px;font-size:11px}
+    .runner-empty{font-size:11px;color:var(--muted)}
+    .assign-notice.error{color:#b42318}
+    @media(max-width:760px){
+      .hero-tabs{gap:6px;padding-bottom:8px}.hero-tab{padding:8px 12px;font-size:11px}
+      .pick-pager{margin-left:0}.pick-search{max-width:none;flex-basis:100%}
+      .pick-list.checklist{max-height:60vh}.pick-bulk-actions{margin-left:0}.pick-bulk .assign-controls select{max-width:100%}
+      .area-load-head{align-items:center}.runner-list{max-height:180px}
+    }
+    @media(max-width:760px){
+      .session-area{gap:6px}.role-user{display:none}.role-pill{font-size:11px;padding:6px 9px}.logout-btn{padding:6px 9px;font-size:11px}
+      .login-wrap{padding:18px 12px}.login-card{padding:19px}
+      .assign-body{padding:0 12px 13px}
+    }
+  </style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><div class="brand-icon">CO</div><div>Cache Ops<small>SURABAYA RDC</small></div></div>
+  <div class="top-right"><div id="sessionArea" class="session-area"></div><div class="conn" id="connection"><i class="conn-dot"></i><span id="connectionText">Menghubungkan…</span></div><a id="openBackend" class="hidden" href="#" target="_blank" rel="noopener">Buka login backend</a></div>
+</header>
+<section id="loginScreen" class="login-wrap">
+  <div class="login-card">
+    <h1>Masuk ke Cache Ops</h1>
+    <p class="lead">Pilih peran Anda. Runner melihat area sendiri; PIC melihat semua area.</p>
+    <div class="role-tabs" role="tablist" aria-label="Pilih peran">
+      <button class="role-tab active" id="tabRunner" type="button" role="tab" aria-selected="true">Runner</button>
+      <button class="role-tab pic" id="tabPic" type="button" role="tab" aria-selected="false">PIC</button>
+    </div>
+    <div id="loginError" class="form-error" role="alert"></div>
+    <form id="runnerForm" autocomplete="off">
+      <div class="field"><label for="opsId">OPS ID</label><input id="opsId" type="text" placeholder="Contoh: OPS-1024" maxlength="20"></div>
+      <div class="field"><label for="runnerName">Nama</label><input id="runnerName" type="text" placeholder="Nama lengkap Anda" maxlength="60"></div>
+      <button class="primary" style="width:100%" type="submit">Masuk sebagai Runner</button>
+      <div class="login-note"><b>Runner:</b> OPS ID dan nama harus cocok dengan tab <b>Petugas</b> di spreadsheet. Area staging diambil dari tab itu dan terkunci untuk runner.</div>
+    </form>
+    <form id="picForm" class="hidden" autocomplete="off">
+      <div class="field"><label for="picPassword">Password PIC</label><input id="picPassword" type="password" placeholder="Masukkan password PIC" maxlength="80"></div>
+      <button class="primary" style="width:100%" type="submit">Masuk sebagai PIC</button>
+      <div class="login-note"><b>PIC:</b> password disimpan di Script Properties Apps Script (<b>PIC_PASSWORD</b>), bukan di halaman ini.</div>
+    </form>
+    <div class="login-foot">Cache Ops · Surabaya RDC</div>
+  </div>
+</section>
+<div id="appScreen" class="hidden">
+<main>
+  <div class="title-row">
+    <div><h1>Cache Order Task</h1><p class="subtitle">Pantau Checklist Runner.</p></div>
+    <button class="primary" id="uploadBtn" type="button"><span class="file-label">＋ Unggah CSV</span></button>
+    <input id="csvFile" type="file" accept=".csv,text/csv" class="hidden">
+  </div>
+  <nav class="hero-tabs" id="heroTabs" role="tablist" aria-label="Bagian utama"></nav>
+  <div class="hero-panels" id="heroPanels">
+  <section class="hero-panel" data-hero="summary">
+  <section class="stats" id="statsGrid" aria-label="Ringkasan data">
+    <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Complete Time terisi</div><div class="stat-value" id="statComplete">—</div><div class="stat-sub">task pada data aktif yang memiliki waktu selesai</div></div>
+    <div class="stat"><div class="stat-label"><i class="dot" style="background:#79b6d6"></i>Task sesuai filter</div><div class="stat-value" id="statVisible">—</div><div class="stat-sub" id="statVisibleSub">dari total task aktif</div></div>
+    <div class="stat stat-progress hidden" id="statProgress"><div class="stat-label"><i class="dot" style="background:#f0b429"></i><span id="progressLabel">Progres area</span></div><div class="stat-value" id="progressValue">—</div><div class="progress-bar"><span id="progressBar" style="width:0%"></span></div><div class="stat-sub" id="progressSub"></div></div>
+  </section>
+  <section class="card area-load hidden collapsed" id="areaLoadPanel" aria-label="Beban per staging area">
+    <div class="area-load-head">
+      <div class="area-load-heading"><h2>Beban per staging area</h2><span id="areaLoadSummary">Task terbuka per area. Klik area untuk fokus.</span></div>
+      <button type="button" class="secondary area-load-toggle" id="areaLoadToggle" aria-expanded="false" aria-controls="areaLoadGrid">Tampilkan</button>
+    </div>
+    <div class="area-load-grid" id="areaLoadGrid"></div>
+  </section>
+  </section>
+  <section class="hero-panel" data-hero="assign">
+  <section class="card hidden" id="assignPanel" aria-label="Tugas PIC">
+    <div class="card-head">
+      <div class="card-heading"><h2 class="card-title">Tugas PIC · pilih staging lalu beri tugas ke runner</h2><div class="card-sub">Klik huruf A, B, C, dan seterusnya untuk melihat checklist semua staging huruf itu. Centang staging, pilih runner, lalu bagikan task. Tanpa huruf, daftar staging tampil 5 per halaman.</div></div>
+    </div>
+    <div class="assign-body">
+      <div class="runner-manage" aria-label="Input runner">
+        <div class="runner-manage-head">
+          <div><strong>Input runner (tab Petugas)</strong><span class="pick-meta" id="runnerCount"></span></div>
+          <button type="button" class="secondary" id="runnerFormToggle">＋ Tambah runner</button>
+        </div>
+        <div id="runnerNotice" class="assign-notice hidden"></div>
+        <form id="runnerManageForm" class="runner-form hidden" autocomplete="off">
+          <label>OPS ID<input id="runnerOpsId" type="text" maxlength="40" placeholder="Contoh: OPS-1024"></label>
+          <label>Nama<input id="runnerNameInput" type="text" maxlength="60" placeholder="Nama runner"></label>
+          <label>Staging Area<input id="runnerAreaInput" type="text" maxlength="40" placeholder="Contoh: A1"></label>
+          <label>PIC<input id="runnerPicInput" type="text" maxlength="200" placeholder="Pisahkan dengan koma"></label>
+          <div class="runner-form-actions">
+            <button type="submit" class="assign-btn" id="runnerSaveBtn">Tambah runner</button>
+            <button type="button" class="secondary" id="runnerCancelBtn">Batal</button>
+          </div>
+        </form>
+        <div class="runner-list" id="runnerList"></div>
+      </div>
+      <div class="pick-toolbar">
+        <label class="pick-search"><span aria-hidden="true">⌕</span><input id="pickSearch" type="search" placeholder="Cari staging area…" aria-label="Cari staging area"></label>
+        <div class="pick-pager" id="pickPager"></div>
+      </div>
+      <div class="letter-bar" id="letterBar"></div>
+      <div class="pick-list" id="pickList"></div>
+      <div class="pick-bulk hidden" id="pickBulk"></div>
+      <div class="assign-notice hidden" id="pickNotice"></div>
+      <div class="assign-box hidden" id="assignBox"></div>
+    </div>
+  </section>
+  </section>
+  <section class="hero-panel" data-hero="list">
+  <section class="card">
+    <div class="card-head">
+      <div class="card-heading">
+        <h2 class="card-title">Daftar task</h2>
+        <div class="card-sub" id="lastImportText">Unggah CSV untuk memulai. Data task belum dimuat.</div>
+        <div class="refresh-meta" id="refreshMeta">Refresh otomatis setiap 1 menit · WIB</div>
+      </div>
+      <div class="card-actions">
+        <button class="secondary refresh-btn" id="refreshBtn" type="button" aria-label="Refresh data dari spreadsheet">
+          <span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh</span>
+        </button>
+        <span class="active-filter"><b></b><span id="h1Badge">Menunggu CSV</span></span>
+      </div>
+    </div>
+    <div id="notice" class="notice" role="status"></div>
+    <div class="toolbar">
+      <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Cari task, operator, atau staging area…" aria-label="Cari task, operator, staging area"></label>
+      <select id="statusFilter" aria-label="Filter status"><option value="">Semua status</option></select>
+      <select id="stagingFilter" class="staging-select hidden" aria-label="Filter staging area" title="Fokus ke satu staging area"></select>
+      <span class="sort-pill" title="Urutan tabel selalu dari Binded Qty terbesar ke terkecil"><span class="sort-arrow">↓</span> Urutan: Binded terbesar dulu</span>
+      <button class="secondary binded-toggle" id="bindedToggle" type="button" aria-expanded="false" aria-controls="bindedFilterPanel">Filter Binded Qty: <span class="bind-state" id="bindedToggleState">Semua</span></button>
+      <div class="checklist-filter-wrap" id="checklistFilterWrap">
+        <div class="checklist-filter-tabs" id="checklistFilterTabs" role="group" aria-label="Filter status checklist">
+          <button class="checklist-btn active" data-checklist-filter="open" type="button">Belum Checklist <span class="count" data-checklist-count="open">0</span></button>
+          <button class="checklist-btn" data-checklist-filter="done" type="button">Done <span class="count" data-checklist-count="done">0</span></button>
+          <button class="checklist-btn" data-checklist-filter="all" type="button">Semua <span class="count" data-checklist-count="all">0</span></button>
+        </div>
+        <div class="checklist-filter-hint">Checklist yang dicentang berpindah ke Done. Gunakan Semua untuk audit atau membatalkan centang.</div>
+        <button class="staging-toggle check-my-toggle hidden" id="checkedByMeBtn" type="button" aria-pressed="false">Dicentang oleh saya</button>
+      </div>
+      <section class="binded-filter-panel collapsed" id="bindedFilterPanel" aria-label="Filter Binded Qty">
+        <div class="binded-filter-heading"><strong>Filter Binded Qty</strong><span>Dapat digabung dengan tab checklist, kategori, pencarian, dan status.</span></div>
+        <div class="binded-filter-controls">
+          <label class="binded-mode-label"><span>Mode</span><select id="bindedMode" aria-label="Mode filter Binded Qty"><option value="all">Semua nilai</option><option value="range">Rentang manual</option><option value="10">Kelompok per 10</option><option value="100">Kelompok per 100</option></select></label>
+          <div id="bindedRangeControls" class="binded-control-group hidden">
+            <label>Min<input id="bindedMin" type="number" min="0" step="1" inputmode="numeric" placeholder="5"></label>
+            <span class="binded-to">s/d</span>
+            <label>Max<input id="bindedMax" type="number" min="0" step="1" inputmode="numeric" placeholder="15"></label>
+            <button class="secondary binded-apply" id="applyBindedRange" type="button">Terapkan rentang</button>
+          </div>
+          <div id="bindedBucketControls" class="binded-control-group hidden">
+            <label id="bindedBucketStartLabel">Awal kelompok<input id="bindedBucketStart" type="number" min="0" step="10" inputmode="numeric" placeholder="0"></label>
+            <span id="bindedBucketExample" class="binded-example">Contoh: 0–9</span>
+            <button class="secondary binded-apply" id="applyBindedBucket" type="button">Terapkan kelompok</button>
+          </div>
+          <button class="secondary binded-reset" id="resetBindedFilter" type="button">Reset</button>
+        </div>
+        <div id="bindedPresetRow" class="binded-presets hidden" aria-label="Rentang contoh">
+          <span>Contoh cepat:</span>
+          <button type="button" data-binded-min="5" data-binded-max="15">5–15</button>
+          <button type="button" data-binded-min="15" data-binded-max="20">15–20</button>
+          <button type="button" data-binded-min="30" data-binded-max="40">30–40</button>
+        </div>
+        <div class="binded-filter-note" id="bindedFilterSummary">Semua nilai Binded Qty ditampilkan.</div>
+        <div class="binded-filter-note binded-semantics">Rentang manual memasukkan Min dan Max (jadi nilai 15 termasuk pada rentang 5–15 dan 15–20). Kelompok per 10/100 tidak tumpang tindih: misalnya 10–19 atau 100–199.</div>
+      </section>
+      <div class="filter-tabs" role="group" aria-label="Filter kategori">
+        <button class="filter-btn active" data-cat="all" type="button">Semua <span class="count" data-count="all">0</span></button>
+        <button class="filter-btn" data-cat="Reguler" type="button">Reguler <span class="count" data-count="Reguler">0</span></button>
+        <button class="filter-btn" data-cat="Paket Tipis" type="button">Paket Tipis <span class="count" data-count="Paket Tipis">0</span></button>
+        <button class="filter-btn" data-cat="Bulky" type="button">Bulky <span class="count" data-count="Bulky">0</span></button>
+        <button class="filter-btn" data-cat="Liquid" type="button">Liquid <span class="count" data-count="Liquid">0</span></button>
+        <button class="filter-btn" data-cat="MESIN" type="button">MESIN <span class="count" data-count="MESIN">0</span></button>
+        <button class="filter-btn" data-cat="KACA" type="button">KACA <span class="count" data-count="KACA">0</span></button>
+        <button class="filter-btn" data-cat="AL QUR'AN" type="button">AL QUR'AN <span class="count" data-count="AL QUR'AN">0</span></button>
+      </div>
+      <label class="checker-field" id="checkerField"><span>Nama pengecek</span><input id="checkerName" type="text" maxlength="80" autocomplete="name" placeholder="Tulis nama Anda" aria-label="Nama pengecek"></label>
+      <span class="toolbar-count" id="toolbarCount">0 task</span>
+    </div>
+    <div class="staging-bar hidden" id="stagingBar" aria-label="Fokus staging area"></div>
+    <div class="table-scroll" id="tableWrap">
+      <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th><th>Ditugaskan ke</th><th>Batas waktu</th></tr></thead><tbody id="tbody"></tbody></table>
+    </div>
+    <div class="mobile-list" id="mobileList"></div>
+    <div id="emptyState" class="empty hidden"><strong id="emptyTitle">Belum ada data CSV</strong><span id="emptyCopy">Unggah CSV melalui tombol di bagian atas.</span></div>
+    <div id="loading" class="loading">Menghubungkan ke backend…</div>
+    <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Nama/email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span class="pager-jump">Halaman <input id="pageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="Nomor halaman" value="1"> / <span id="pageCount">0</span></span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
+  </section>
+  </section>
+  <section class="hero-panel" data-hero="history">
+  <section class="card hidden" id="historyPanel" aria-label="Riwayat pembagian tugas">
+    <div class="card-head">
+      <div class="card-heading"><h2 class="card-title">Riwayat pembagian tugas</h2><div class="card-sub">Catatan tugas yang dibagikan PIC, terbaru di atas.</div></div>
+    </div>
+    <div class="assign-body" id="historyList"></div>
+  </section>
+  </section>
+  </div>
+  <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
+</main>
+</div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop" id="importModal" role="dialog" aria-modal="true" aria-labelledby="importModalTitle">
+  <div class="modal">
+    <h3 id="importModalTitle">Ganti data CSV?</h3>
+    <p class="modal-file" id="importModalFile"></p>
+    <p>Unggah CSV akan <strong>mengganti seluruh data CSV</strong> yang sekarang tampil. Data manual dan centang Checklist tetap tersimpan.</p>
+    <p>Pencarian, filter status, staging area, kategori, dan filter Binded yang aktif akan dipertahankan.</p>
+    <div class="modal-actions">
+      <button class="secondary" id="importCancel" type="button">Batal</button>
+      <button class="primary" id="importConfirm" type="button">Impor dan ganti data</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="shiftModal" role="dialog" aria-modal="true" aria-labelledby="shiftModalTitle">
+  <div class="modal">
+    <h3 id="shiftModalTitle">Ringkasan serah terima shift</h3>
+    <p id="shiftModalSummary"></p>
+    <div class="shift-list" id="shiftModalList"></div>
+    <div class="modal-actions"><button class="secondary" id="shiftModalClose" type="button">Tutup</button></div>
+  </div>
+</div>
+<iframe id="backendFrame" name="backendTransport" title="Koneksi backend Cache Order Task" class="hidden" aria-hidden="true"></iframe>
+<script>
+'use strict';
+const APP_CONFIG = Object.freeze({
+  backendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Replace with deployed Apps Script /exec URL.
+  pageSize: 100,
+  maxUploadBytes: 2 * 1024 * 1024,
+  autoRefreshMs: 60 * 1000
+});
+const state = {
+  connected: false,
+  csrfToken: '',
+  activeCategory: 'all',
+  checklistFilter: 'open',
+  bindedFilter: 'all',
+  bindedMode: 'all',
+  bindedUiDirty: false,
+  bindedPanelOpen: false,
+  page: 1,
+  search: '',
+  status: '',
+  stagingFilter: '',
+  data: null,
+  pending: new Map(),
+  requestSeq: 0,
+  debounceTimer: null,
+  busy: false,
+  apiQueue: Promise.resolve(),
+  bootstrapPromise: null,
+  refreshInFlight: false,
+  refreshPending: false,
+  mutationsInFlight: 0,
+  lastRefreshedAt: 0,
+  checkerName: undefined,
+  checkedByMe: false,
+  newAlert: true,
+  stagingUsage: {},
+  knownIdsBySignature: new Map(),
+  highlightIds: new Set(),
+  highlightTimer: null,
+  audioCtx: null,
+  autoRefreshTimer: null,
+  queryRevision: 0,
+  session: null,
+  petugas: [],
+  history: [],
+  runnerTab: 'area',
+  letter: '',
+  assignArea: '',
+  assignTasks: null,
+  assignNotice: '',
+  assignDeadline: '',
+  assignBusy: false,
+  assignSearch: '',
+  assignPickPage: 1,
+  assignPickChecked: {},
+  pickRunnerOpsId: '',
+  pickNotice: '',
+  pickNoticeIsError: false,
+  pickBusy: false,
+  heroTab: '',
+  areaLoadOpen: false,
+  runnerFormOpen: false,
+  runnerEditId: '',
+  runnerNotice: '',
+  runnerNoticeIsError: false,
+  runnerBusy: false
+};
+const $ = (selector) => document.querySelector(selector);
+const frame = $('#backendFrame');
+const CHECKER_NAME_KEY = 'cacheOrderCheckerName';
+const STAGING_FILTER_KEY = 'cacheOrderStagingArea';
+const STAGING_USAGE_KEY = 'cacheOrderStagingUsage';
+const NEW_ALERT_KEY = 'cacheOrderNewTaskAlert';
+const NEW_ALERT_MIN_BINDED = 30;
+const SESSION_KEY = 'cacheOrderSession';
+const AREA_LOAD_KEY = 'cacheOrderAreaLoadOpen';
+const HERO_KEY_PREFIX = 'cacheOrderHeroTab:';
+state.areaLoadOpen = (() => { try { return localStorage.getItem(AREA_LOAD_KEY) === '1'; } catch (error) { return false; } })();
+function readSavedSession() {
+  try {
+    const parsed = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
+    return parsed && parsed.token && parsed.role ? parsed : null;
+  } catch (error) { return null; }
+}
+function saveSession(session) {
+  try { sessionStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch (error) {}
+}
+function clearSavedSession() {
+  try { sessionStorage.removeItem(SESSION_KEY); } catch (error) {}
+}
+function renderSessionArea() {
+  const area = $('#sessionArea');
+  if (!area) return;
+  const session = state.session;
+  if (!session) { area.innerHTML = ''; return; }
+  if (session.role === 'runner') {
+    area.innerHTML = '<span class="role-pill"><i></i>Runner · ' + escapeHtml(session.area || '—') + '</span>' +
+      '<span class="role-user">' + escapeHtml(session.opsId || '') + ' · ' + escapeHtml(session.name || '') + '</span>' +
+      '<button type="button" class="logout-btn" id="logoutBtn">Keluar</button>';
+  } else {
+    area.innerHTML = '<span class="role-pill pic"><i></i>PIC</span>' +
+      '<span class="role-user">' + escapeHtml(session.name || 'PIC Shift') + '</span>' +
+      '<button type="button" class="logout-btn" id="logoutBtn">Keluar</button>';
+  }
+  const button = $('#logoutBtn');
+  if (button) button.addEventListener('click', logout);
+}
+function getSavedStagingFilter() {
+  try { return String(localStorage.getItem(STAGING_FILTER_KEY) || '').trim().slice(0, 120); } catch (error) { return ''; }
+}
+function saveStagingFilter(value) {
+  try { localStorage.setItem(STAGING_FILTER_KEY, String(value || '')); } catch (error) {}
+}
+function loadStagingUsage() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(STAGING_USAGE_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch (error) { return {}; }
+}
+function saveStagingUsage() {
+  try { localStorage.setItem(STAGING_USAGE_KEY, JSON.stringify(state.stagingUsage)); } catch (error) {}
+}
+function saveNewAlert() {
+  try { localStorage.setItem(NEW_ALERT_KEY, state.newAlert ? '1' : '0'); } catch (error) {}
+}
+function getUrlStagingParam() {
+  try {
+    return String(new URLSearchParams(window.location.search).get('staging') || '')
+      .replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 120);
+  } catch (error) { return ''; }
+}
+function syncStagingUrl(value) {
+  try {
+    const url = new URL(window.location.href);
+    if (value) url.searchParams.set('staging', value); else url.searchParams.delete('staging');
+    window.history.replaceState(null, '', url.toString());
+  } catch (error) {}
+}
+function setStagingFilterValue(value, options) {
+  const next = String(value || '').trim().slice(0, 120);
+  state.stagingFilter = next;
+  saveStagingFilter(next);
+  if (next) {
+    state.stagingUsage[next] = (state.stagingUsage[next] || 0) + 1;
+    saveStagingUsage();
+  }
+  syncStagingUrl(next);
+  state.page = 1;
+  state.queryRevision += 1;
+  if (!options || options.load !== false) loadData();
+}
+state.stagingFilter = getSavedStagingFilter();
+state.stagingUsage = loadStagingUsage();
+state.newAlert = (() => { try { return localStorage.getItem(NEW_ALERT_KEY) !== '0'; } catch (error) { return true; } })();
+const initialUrlStaging = getUrlStagingParam();
+if (initialUrlStaging) {
+  state.stagingFilter = initialUrlStaging;
+  saveStagingFilter(initialUrlStaging);
+}
+function playNewTaskBeep() {
+  try {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return;
+    if (!state.audioCtx) state.audioCtx = new Ctx();
+    const ctx = state.audioCtx;
+    if (ctx.state === 'suspended' && typeof ctx.resume === 'function') ctx.resume();
+    const now = ctx.currentTime;
+    [0, 0.22].forEach((offset, index) => {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.value = index ? 987.77 : 783.99;
+      gain.gain.setValueAtTime(0.0001, now + offset);
+      gain.gain.exponentialRampToValueAtTime(0.08, now + offset + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.18);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now + offset);
+      osc.stop(now + offset + 0.2);
+    });
+  } catch (error) {}
+}
+function getCheckerName() {
+  const raw = state.checkerName !== '' && state.checkerName !== undefined ? state.checkerName : (() => {
+    try { return localStorage.getItem(CHECKER_NAME_KEY) || ''; } catch (error) { return ''; }
+  })();
+  return String(raw || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+}
+function setCheckerName(value) {
+  const name = String(value || '').replace(/[\u0000-\u001F\u007F]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+  state.checkerName = name;
+  try { localStorage.setItem(CHECKER_NAME_KEY, name); } catch (error) {}
+  const field = $('#checkerField');
+  if (field) field.classList.toggle('is-missing', !name);
+  return name;
+}
+function requireCheckerName(checkbox) {
+  if (getCheckerName()) return true;
+  if (checkbox) checkbox.checked = false;
+  const input = $('#checkerName');
+  if (input) { input.focus(); }
+  setCheckerName('');
+  showNotice('Isi nama pengecek terlebih dahulu. Nama disimpan di browser ini dan dicatat pada kolom Diperiksa Oleh.', 'error');
+  toast('Isi nama pengecek terlebih dahulu.');
+  return false;
+}
+
+function formatNumber(value) {
+  return new Intl.NumberFormat('id-ID').format(Number(value || 0));
+}
+function escapeHtml(value) {
+  return String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, (ch) => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[ch]);
+}
+function newRequestId() {
+  state.requestSeq += 1;
+  if (window.crypto && typeof window.crypto.randomUUID === 'function') return window.crypto.randomUUID();
+  return 'req_' + Date.now().toString(36) + '_' + state.requestSeq.toString(36) + '_' + Math.random().toString(36).slice(2, 10);
+}
+function configuredBackend() {
+  try {
+    const url = new URL(String(APP_CONFIG.backendUrl || '').trim());
+
+    const validPath =
+      /^\/macros\/s\/[^/]+\/exec\/?$/.test(url.pathname) ||
+      /^\/a\/macros\/[^/]+\/s\/[^/]+\/exec\/?$/.test(url.pathname);
+
+    return url.protocol === 'https:' &&
+      url.hostname.toLowerCase() === 'script.google.com' &&
+      validPath;
+  } catch (error) {
+    return false;
+  }
+}
+function googleAppsScriptOrigin(origin) {
+  try {
+    const url = new URL(origin);
+    const host = url.hostname.toLowerCase();
+    return url.protocol === 'https:' && (
+      host === 'script.google.com' ||
+      host === 'script.googleusercontent.com' ||
+      host.endsWith('script.googleusercontent.com') ||
+      host.endsWith('.googleusercontent.com')
+    );
+  } catch (error) { return false; }
+}
+function setConnection(kind, label) {
+  const el = $('#connection');
+  el.classList.remove('ready', 'error');
+  if (kind) el.classList.add(kind);
+  $('#connectionText').textContent = label;
+}
+function showNotice(message, type) {
+  const el = $('#notice');
+  el.classList.remove('show', 'error');
+  el.textContent = '';
+  if (!message) return;
+  el.textContent = message;
+  el.classList.add('show');
+  if (type === 'error') el.classList.add('error');
+}
+function toast(message, action) {
+  const el = $('#toast');
+  el.textContent = '';
+  const text = document.createElement('span');
+  text.textContent = message;
+  el.appendChild(text);
+  if (action && action.label && typeof action.onClick === 'function') {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'toast-action';
+    button.textContent = action.label;
+    button.addEventListener('click', () => {
+      el.classList.remove('show');
+      clearTimeout(toast.timer);
+      action.onClick();
+    });
+    el.appendChild(button);
+  }
+  el.classList.add('show');
+  clearTimeout(toast.timer);
+  toast.timer = setTimeout(() => { el.classList.remove('show'); }, action ? 8000 : 4200);
+}
+function frameUrl(requestId) {
+  const separator = APP_CONFIG.backendUrl.indexOf('?') >= 0 ? '&' : '?';
+  return APP_CONFIG.backendUrl + separator + 'action=bootstrap&requestId=' + encodeURIComponent(requestId);
+}
+function waitForMessage(requestId, timeoutMs) {
+  return new Promise((resolve, reject) => {
+    const timeout = setTimeout(() => {
+      state.pending.delete(requestId);
+      state.csrfToken = '';
+      reject(new Error('Backend belum merespons. Pastikan Apps Script sudah di-deploy dan akun Google sudah login.'));
+    }, timeoutMs);
+    state.pending.set(requestId, { resolve, reject, timeout });
+  });
+}
+function bootstrap() {
+  if (!configuredBackend()) return Promise.reject(new Error('URL deployment Apps Script belum diisi pada konfigurasi front end.'));
+  if (state.bootstrapPromise) return state.bootstrapPromise;
+
+  const requestId = newRequestId();
+  const response = waitForMessage(requestId, 30000);
+  frame.src = frameUrl(requestId);
+
+  const bootstrapRequest = response.then((payload) => {
+    if (!payload || !payload.csrfToken) throw new Error('Sesi backend tidak dapat dibuat.');
+    state.csrfToken = payload.csrfToken;
+    state.connected = true;
+    setConnection('ready', 'Terhubung');
+    return true;
+  }).finally(() => {
+    if (state.bootstrapPromise === bootstrapRequest) state.bootstrapPromise = null;
+  });
+  state.bootstrapPromise = bootstrapRequest;
+  return bootstrapRequest;
+}
+
+async function postFormNow(action, payload, timeoutMs) {
+  if (!state.csrfToken) await bootstrap();
+
+  const requestId = newRequestId();
+  const response = waitForMessage(requestId, timeoutMs || 45000);
+  const form = document.createElement('form');
+  form.method = 'POST';
+  form.action = APP_CONFIG.backendUrl;
+  form.target = 'backendTransport';
+  form.acceptCharset = 'UTF-8';
+  form.style.display = 'none';
+  const fields = {
+    action: action,
+    requestId: requestId,
+    csrfToken: state.csrfToken,
+    sessionToken: state.session ? state.session.token : '',
+    payload: JSON.stringify(payload || {})
+  };
+  Object.keys(fields).forEach((name) => {
+    const input = document.createElement('input');
+    input.type = 'hidden';
+    input.name = name;
+    input.value = fields[name];
+    form.appendChild(input);
+  });
+  document.body.appendChild(form);
+  try {
+    form.submit();
+  } catch (error) {
+    const pending = state.pending.get(requestId);
+    state.pending.delete(requestId);
+    if (pending) {
+      clearTimeout(pending.timeout);
+      pending.reject(error);
+    }
+  }
+  setTimeout(() => form.remove(), 1500);
+  return response;
+}
+
+function postForm(action, payload, timeoutMs) {
+  const run = () => postFormNow(action, payload, timeoutMs);
+  const task = state.apiQueue.then(run, run);
+  state.apiQueue = task.then(() => undefined, () => undefined);
+  return task;
+}
+window.addEventListener('message', (event) => {
+  if (!googleAppsScriptOrigin(event.origin)) return;
+  const message = event.data;
+  if (!message || message.app !== 'cache-order-task' || typeof message.requestId !== 'string') return;
+  const pending = state.pending.get(message.requestId);
+  if (!pending) return;
+  clearTimeout(pending.timeout);
+  state.pending.delete(message.requestId);
+  const result = message.payload || {};
+  if (result.csrfToken) state.csrfToken = result.csrfToken;
+  if (!result.ok) {
+    const error = new Error(result.error || 'Permintaan backend gagal.');
+    error.code = result.code || '';
+    pending.reject(error);
+    return;
+  }
+  if (result.kind !== 'bootstrap') {
+    state.connected = true;
+    setConnection('ready', 'Terhubung');
+  }
+  pending.resolve(result);
+});
+
+function categoriesHtml(categories) {
+  if (!Array.isArray(categories) || !categories.length) return '<span class="category-tag tag-neutral">Umum</span>';
+  const classes = {
+    'Paket Tipis': 'tag-thin',
+    'Bulky': 'tag-bulky',
+    'Reguler': 'tag-regular',
+    'Liquid': 'tag-liquid',
+    'MESIN': 'tag-mesin',
+    'KACA': 'tag-kaca',
+    "AL QUR'AN": 'tag-quran'
+  };
+  return categories.map((category) => {
+    const cls = classes[category] || 'tag-neutral';
+    return '<span class="category-tag ' + cls + '">' + escapeHtml(category) + '</span>';
+  }).join('');
+}
+function statusHtml(status) {
+  const cls = String(status || '').toLowerCase() === 'packed' ? 'packed' : 'other';
+  return '<span class="status ' + cls + '">' + escapeHtml(status || '—') + '</span>';
+}
+function checkedBox(item, compact) {
+  const disabled = state.busyIds && state.busyIds.has(item.id);
+  const label = compact ? ' class="m-check"' : ' class="check-wrap"';
+  const suffix = compact ? 'Checklist' : '';
+  const checkTitle = item.checklistChecked && item.checklistBy
+    ? ' title="Dicentang oleh ' + escapeHtml(item.checklistBy) + (item.checklistAt ? ' · ' + escapeHtml(item.checklistAt) : '') + '"'
+    : '';
+  const by = item.checklistChecked && item.checklistBy && item.checklistBy !== 'Tidak diketahui'
+    ? '<span class="check-by">' + escapeHtml(item.checklistBy) + '</span>'
+    : '';
+  return '<label' + label + checkTitle + '><input type="checkbox" data-check="' + escapeHtml(item.id) + '" ' +
+    (item.checklistChecked ? 'checked ' : '') + (disabled ? 'disabled ' : '') +
+    'aria-label="Checklist ' + escapeHtml(item.id) + '">' + suffix + by + '</label>';
+}
+function renderRows(data) {
+  const items = Array.isArray(data.items) ? data.items : [];
+  const tbody = $('#tbody');
+  const mobile = $('#mobileList');
+  tbody.innerHTML = items.map((item) => '<tr' + (state.highlightIds && state.highlightIds.has(item.id) ? ' class="row-new"' : '') + '>' +
+    '<td class="id-cell">' + escapeHtml(item.id) + '</td>' +
+    '<td class="check-cell">' + checkedBox(item, false) + '</td>' +
+    '<td class="num">' + formatNumber(item.total) + '</td>' +
+    '<td class="num binded-num">' + formatNumber(item.binded) + '</td>' +
+    '<td class="num">' + formatNumber(item.rts) + '</td>' +
+    '<td>' + escapeHtml(item.staging || '—') + '</td>' +
+    '<td class="operator" title="' + escapeHtml(item.operator || '') + '">' + escapeHtml(item.operator || '—') + '</td>' +
+    '<td class="time">' + escapeHtml(item.createTime || '—') + '</td>' +
+    '<td class="time">' + escapeHtml(item.completeTime || '—') + '</td>' +
+    '<td>' + statusHtml(item.status) + '</td>' +
+    '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td>' +
+    '<td>' + (item.assignedTo ? escapeHtml(item.assignedTo) + '<span class="pick-badge">dari PIC</span>' : '—') + '</td>' +
+    '<td>' + (item.deadline && item.assignedTo ? '<span class="pick-badge">' + escapeHtml(item.deadline) + '</span>' : '—') + '</td></tr>').join('');
+
+  mobile.innerHTML = items.map((item) => '<article class="mobile-card' + (state.highlightIds && state.highlightIds.has(item.id) ? ' new' : '') + '">' +
+    '<div class="m-head"><div class="m-id">' + escapeHtml(item.id) + '</div><div class="m-status">' + statusHtml(item.status) + '</div></div>' +
+    '<div class="m-tags">' + categoriesHtml(item.categories) + '</div>' +
+    '<div class="m-grid">' +
+      '<div class="m-metric"><div class="m-label">TOTAL QTY</div><div class="m-value">' + formatNumber(item.total) + '</div></div>' +
+      '<div class="m-metric"><div class="m-label">BINDED QTY</div><div class="m-value emph">' + formatNumber(item.binded) + '</div></div>' +
+      '<div class="m-metric"><div class="m-label">RTS QTY</div><div class="m-value">' + formatNumber(item.rts) + '</div></div>' +
+      '<div class="m-metric"><div class="m-label">STAGING</div><div class="m-value">' + escapeHtml(item.staging || '—') + '</div></div></div>' +
+    '<div class="m-person">Operator: ' + escapeHtml(item.operator || '—') + '</div>' +
+    '<div class="m-person">Ditugaskan ke: ' + escapeHtml(item.assignedTo || '—') + (item.deadline ? ' · batas ' + escapeHtml(item.deadline) : '') + '</div>' +
+    '<div class="m-time"><span>Complete Time</span><strong>' + escapeHtml(item.completeTime || '—') + '</strong></div>' +
+    '<div class="m-foot"><span class="m-remark">Task Remark: ' + escapeHtml(item.remark || '—') + '</span>' + checkedBox(item, true) + '</div></article>').join('');
+
+  document.querySelectorAll('[data-check]').forEach((checkbox) => {
+    checkbox.addEventListener('change', onChecklistChange);
+  });
+  const noData = items.length === 0;
+  $('#tableWrap').classList.toggle('hidden', noData);
+  mobile.classList.toggle('hidden', noData);
+  $('#emptyState').classList.toggle('hidden', !noData);
+  if (noData) {
+    const stats = data.stats || {};
+    const lastImport = data.lastImport || null;
+    const totalRows = Number(stats.totalRows === undefined ? stats.csvRows || 0 : stats.totalRows);
+    const noRowsPassedBindedRule = Boolean(lastImport) &&
+      totalRows === 0 && Number(lastImport.rowsImported || 0) === 0;
+    $('#emptyTitle').textContent = totalRows === 0
+      ? (noRowsPassedBindedRule ? 'Tidak ada task dengan Binded di atas 5' : 'Belum ada data task')
+      : 'Tidak ada task yang cocok';
+    $('#emptyCopy').textContent = totalRows === 0
+      ? (noRowsPassedBindedRule
+        ? 'Semua task pada impor terakhir memiliki Binded 0–5, sehingga tidak dimasukkan ke CacheOrders.'
+        : 'Tambahkan task pada tab ManualOrders atau unggah CSV melalui tombol di atas.')
+      : 'Coba ubah kata pencarian atau filter yang dipilih.';
+  }
+}
+function parseBindedFilterToken(token) {
+  if (token === 'all') return { mode: 'all' };
+  let match = String(token || '').match(/^range:(\d+):(\d+)$/);
+  if (match) return { mode: 'range', min: match[1], max: match[2] };
+  match = String(token || '').match(/^bucket:(10|100):(\d+)$/);
+  if (match) return { mode: match[1], size: Number(match[1]), start: Number(match[2]) };
+  return null;
+}
+function bindedFilterLabel(token) {
+  const parsed = parseBindedFilterToken(token);
+  if (!parsed || parsed.mode === 'all') return 'Semua nilai Binded Qty ditampilkan.';
+  if (parsed.mode === 'range') return 'Filter aktif: Binded Qty ' + parsed.min + '–' + parsed.max + ' (Min dan Max termasuk).';
+  return 'Filter aktif: kelompok per ' + parsed.size + ', rentang ' + parsed.start + '–' + (parsed.start + parsed.size - 1) + '.';
+}
+function bindedFilterShort(token) {
+  const parsed = parseBindedFilterToken(token);
+  if (!parsed || parsed.mode === 'all') return 'Semua';
+  if (parsed.mode === 'range') return parsed.min + '–' + parsed.max;
+  return 'Kel. ' + parsed.size + ' · ' + parsed.start + '–' + (parsed.start + parsed.size - 1);
+}
+function setBindedPanelOpen(open) {
+  state.bindedPanelOpen = Boolean(open);
+  const panel = $('#bindedFilterPanel');
+  const button = $('#bindedToggle');
+  panel.classList.toggle('collapsed', !state.bindedPanelOpen);
+  button.setAttribute('aria-expanded', state.bindedPanelOpen ? 'true' : 'false');
+}
+function renderBindedFilterControls() {
+  const mode = state.bindedMode || 'all';
+  $('#bindedMode').value = mode;
+  $('#bindedRangeControls').classList.toggle('hidden', mode !== 'range');
+  $('#bindedBucketControls').classList.toggle('hidden', mode !== '10' && mode !== '100');
+  $('#bindedPresetRow').classList.toggle('hidden', mode !== 'range');
+  $('#bindedFilterSummary').textContent = bindedFilterLabel(state.bindedFilter);
+  $('#bindedToggleState').textContent = bindedFilterShort(state.bindedFilter);
+  const step = mode === '100' ? 100 : 10;
+  $('#bindedBucketStart').step = String(step);
+  $('#bindedBucketStartLabel').firstChild.textContent = 'Awal kelompok (kelipatan ' + step + ')';
+  const value = Number($('#bindedBucketStart').value || 0);
+  $('#bindedBucketExample').textContent = 'Rentang: ' + value + '–' + (value + step - 1);
+}
+function syncBindedFilterFromResponse(token) {
+  const parsed = parseBindedFilterToken(token);
+  if (!parsed) return false;
+  state.bindedFilter = token;
+  if (!state.bindedUiDirty) {
+    state.bindedMode = parsed.mode;
+    if (parsed.mode === 'range') {
+      $('#bindedMin').value = parsed.min;
+      $('#bindedMax').value = parsed.max;
+    } else if (parsed.mode === '10' || parsed.mode === '100') {
+      $('#bindedBucketStart').value = String(parsed.start);
+    } else {
+      $('#bindedMin').value = '';
+      $('#bindedMax').value = '';
+      $('#bindedBucketStart').value = '0';
+    }
+    renderBindedFilterControls();
+  } else {
+    $('#bindedFilterSummary').textContent = bindedFilterLabel(state.bindedFilter);
+    $('#bindedToggleState').textContent = bindedFilterShort(state.bindedFilter);
+  }
+  return true;
+}
+function applyBindedToken(token, mode) {
+  state.bindedFilter = token;
+  state.bindedMode = mode;
+  state.bindedUiDirty = false;
+  state.page = 1;
+  state.queryRevision += 1;
+  renderBindedFilterControls();
+  setBindedPanelOpen(false);
+  loadData();
+}
+function onBindedModeChange() {
+  const mode = $('#bindedMode').value;
+  state.bindedMode = mode;
+  if (mode === 'all') {
+    applyBindedToken('all', 'all');
+    return;
+  }
+  state.bindedUiDirty = true;
+  const current = parseBindedFilterToken(state.bindedFilter);
+  if (mode === 'range') {
+    if (current && current.mode === 'range') {
+      $('#bindedMin').value = current.min;
+      $('#bindedMax').value = current.max;
+    } else {
+      $('#bindedMin').value = '';
+      $('#bindedMax').value = '';
+    }
+  } else {
+    const size = Number(mode);
+    $('#bindedBucketStart').value = current && current.mode === mode ? String(current.start) : '0';
+  }
+  renderBindedFilterControls();
+}
+function applyManualBindedRange(minValue, maxValue) {
+  const minText = String(minValue === undefined ? $('#bindedMin').value : minValue).trim();
+  const maxText = String(maxValue === undefined ? $('#bindedMax').value : maxValue).trim();
+  if (!/^\d+$/.test(minText) || !/^\d+$/.test(maxText)) {
+    showNotice('Isi Min dan Max sebagai bilangan bulat nonnegatif.', 'error');
+    return;
+  }
+  const min = Number(minText);
+  const max = Number(maxText);
+  if (!Number.isSafeInteger(min) || !Number.isSafeInteger(max) || max < min) {
+    showNotice('Rentang tidak valid. Max harus sama dengan atau lebih besar dari Min.', 'error');
+    return;
+  }
+  $('#bindedMin').value = String(min);
+  $('#bindedMax').value = String(max);
+  applyBindedToken('range:' + min + ':' + max, 'range');
+}
+function applyBindedBucket() {
+  const size = Number(state.bindedMode);
+  const startText = String($('#bindedBucketStart').value || '').trim();
+  if ((size !== 10 && size !== 100) || !/^\d+$/.test(startText)) {
+    showNotice('Isi awal kelompok dengan bilangan bulat nonnegatif.', 'error');
+    return;
+  }
+  const start = Number(startText);
+  if (!Number.isSafeInteger(start) || start < 0 || start % size !== 0 || !Number.isSafeInteger(start + size)) {
+    showNotice('Awal kelompok harus kelipatan ' + size + ' (contoh: ' + size + ', ' + (size * 2) + ', ' + (size * 3) + ').', 'error');
+    return;
+  }
+  applyBindedToken('bucket:' + size + ':' + start, String(size));
+}
+function bindedQuickRange(event) {
+  const button = event.currentTarget;
+  applyManualBindedRange(button.dataset.bindedMin, button.dataset.bindedMax);
+}
+
+function renderDashboard(data) {
+  state.data = data;
+  const session = state.session || { role: 'runner', area: '', name: '' };
+  const isRunner = session.role === 'runner';
+  state.petugas = Array.isArray(data.petugas) ? data.petugas : [];
+  state.history = Array.isArray(data.history) ? data.history : [];
+  if (isRunner) { state.checkerName = session.name || ''; state.stagingFilter = ''; }
+  $('#checkerField').classList.toggle('hidden', isRunner);
+  $('#uploadBtn').classList.toggle('hidden', isRunner);
+  const subtitle = document.querySelector('.title-row .subtitle');
+  if (subtitle) subtitle.textContent = isRunner
+    ? (session.opsId || '') + ' · ' + (session.name || '') + (state.runnerTab === 'mine' ? ' · semua tugas dari PIC untuk Anda.' : ' · tampilan runner, fokus area ' + (session.area || '—') + '.')
+    : 'Pantau Checklist Runner.';
+  const hasChecklistTabs = Boolean(data.checklistCounts &&
+    typeof data.checklistCounts.open === 'number' &&
+    typeof data.checklistCounts.done === 'number' &&
+    typeof data.checklistCounts.all === 'number' &&
+    ['open', 'done', 'all'].indexOf(data.checklistFilter) >= 0);
+  const hasBindedFilter = typeof data.bindedFilter === 'string' && Boolean(parseBindedFilterToken(data.bindedFilter));
+  const stagingOptions = Array.isArray(data.stagingOptions) ? data.stagingOptions : null;
+  const hasStagingFilter = Boolean(stagingOptions);
+  const hasStagingMeta = hasStagingFilter && stagingOptions.some((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
+  $('#stagingFilter').classList.toggle('hidden', !hasStagingFilter || isRunner);
+  if (hasStagingFilter) {
+    state.stagingFilter = typeof data.stagingFilter === 'string' && data.stagingFilter !== 'all' ? data.stagingFilter : '';
+    const stagingSelect = $('#stagingFilter');
+    const options = stagingOptions.slice();
+    if (state.stagingFilter && !options.some((opt) => opt && opt.name === state.stagingFilter)) {
+      options.unshift({ name: state.stagingFilter, count: 0 });
+    }
+    stagingSelect.innerHTML = '<option value="">Semua staging area</option>' + options.map((opt) =>
+      '<option value="' + escapeHtml(opt.name) + '">' + escapeHtml(opt.name) + ' (' + formatNumber(opt.count || 0) + ')</option>').join('');
+    stagingSelect.value = state.stagingFilter;
+    stagingSelect.classList.toggle('is-active', Boolean(state.stagingFilter));
+    if (hasStagingMeta) {
+      if (isRunner) {
+        renderRunnerBar(stagingOptions);
+        $('#areaLoadPanel').classList.add('hidden');
+        $('#statProgress').classList.add('hidden');
+        $('#statsGrid').classList.remove('has-progress');
+      } else {
+        renderStagingBar(stagingOptions, state.stagingFilter);
+        renderAreaLoad(stagingOptions, state.stagingFilter);
+        renderStagingProgress(stagingOptions, state.stagingFilter);
+      }
+    } else {
+      $('#stagingBar').classList.add('hidden');
+      $('#areaLoadPanel').classList.add('hidden');
+      $('#statProgress').classList.add('hidden');
+      $('#statsGrid').classList.remove('has-progress');
+    }
+  } else {
+    $('#stagingBar').classList.add('hidden');
+    $('#areaLoadPanel').classList.add('hidden');
+    $('#statProgress').classList.add('hidden');
+    $('#statsGrid').classList.remove('has-progress');
+  }
+  $('#checklistFilterWrap').classList.toggle('hidden', !hasChecklistTabs);
+  $('#bindedFilterPanel').classList.toggle('hidden', !hasBindedFilter);
+  $('#bindedToggle').classList.toggle('hidden', !hasBindedFilter);
+  if (hasBindedFilter) syncBindedFilterFromResponse(data.bindedFilter);
+  else {
+    state.bindedFilter = 'all';
+    state.bindedMode = 'all';
+    state.bindedUiDirty = false;
+    setBindedPanelOpen(false);
+  }
+  if (hasChecklistTabs) {
+    state.checklistFilter = data.checklistFilter;
+    document.querySelectorAll('[data-checklist-count]').forEach((el) => {
+      el.textContent = formatNumber(data.checklistCounts[el.dataset.checklistCount] || 0);
+    });
+    document.querySelectorAll('[data-checklist-filter]').forEach((button) => {
+      button.classList.toggle('active', button.dataset.checklistFilter === data.checklistFilter);
+    });
+  } else {
+    state.checklistFilter = 'all';
+  }
+  const hasCheckedByFilter = typeof data.checkedBy === 'string';
+  const checkedByBtn = $('#checkedByMeBtn');
+  checkedByBtn.classList.toggle('hidden', !(hasCheckedByFilter && hasChecklistTabs));
+  if (!hasCheckedByFilter) {
+    state.checkedByMe = false;
+  } else {
+    state.checkedByMe = Boolean(state.checkedByMe && String(data.checkedBy || '').trim());
+    syncCheckedByButton();
+  }
+  const stats = data.stats || {};
+  const filter = data.filter || {};
+  const activeTotal = Number(stats.visibleRows || 0);
+  const filteredTotal = Number(stats.filteredRows || 0);
+  const pageNow = Number(data.page || 1);
+  const pageSizeNow = Number(data.pageSize || APP_CONFIG.pageSize);
+  const pageCountNow = Math.max(1, Number(data.pageCount || 1));
+  const firstRow = filteredTotal ? (pageNow - 1) * pageSizeNow + 1 : 0;
+  const lastRow = Math.min(filteredTotal, pageNow * pageSizeNow);
+  $('#statComplete').textContent = formatNumber(stats.completeTimeRows);
+  $('#statVisible').textContent = formatNumber(filteredTotal);
+  $('#statVisibleSub').textContent = activeTotal > 0
+    ? 'dari ' + formatNumber(activeTotal) + ' task aktif'
+    : 'menunggu data task';
+  const manualRows = Number(stats.manualRows || 0);
+  $('#h1Badge').textContent = filter.h1Applied && filter.h1Date
+    ? ('H−1 CSV · ' + filter.h1Date + (manualRows ? ' + Manual' : ''))
+    : (data.lastImport ? 'Semua tanggal' : (manualRows ? 'Data manual' : 'Menunggu data'));
+  $('#toolbarCount').textContent = filteredTotal
+    ? 'Menampilkan ' + formatNumber(firstRow) + '–' + formatNumber(lastRow) + ' dari ' + formatNumber(filteredTotal) + ' task'
+    : '0 task';
+  const last = data.lastImport;
+  $('#lastImportText').textContent = last
+    ? 'Impor terakhir: ' + (last.filename || 'CSV') + ' · ' + (last.importedAt || '') + ' WIB' + (manualRows ? ' · ' + formatNumber(manualRows) + ' task manual' : '')
+    : (manualRows
+      ? 'Data manual tersedia · ' + formatNumber(manualRows) + ' task'
+      : 'Unggah CSV atau tambahkan task ke ManualOrders.');
+  document.querySelectorAll('[data-count]').forEach((el) => {
+    const key = el.dataset.count;
+    el.textContent = formatNumber(key === 'all' ? stats.visibleRows : ((stats.categories || {})[key] || 0));
+  });
+  const select = $('#statusFilter');
+  const prev = select.value;
+  const statuses = Array.isArray(data.statusOptions) ? data.statusOptions : [];
+  select.innerHTML = '<option value="">Semua status</option>' + statuses.map((status) =>
+    '<option value="' + escapeHtml(status) + '">' + escapeHtml(status) + '</option>').join('');
+  if (statuses.indexOf(prev) >= 0) select.value = prev;
+  const pageInput = $('#pageInput');
+  pageInput.max = String(pageCountNow);
+  if (document.activeElement !== pageInput) pageInput.value = String(pageNow);
+  $('#pageCount').textContent = formatNumber(pageCountNow);
+  $('#prevPage').disabled = pageNow <= 1;
+  $('#nextPage').disabled = pageNow >= pageCountNow;
+  renderRows(data);
+  if (isRunner) {
+    $('#assignPanel').classList.add('hidden');
+    $('#historyPanel').classList.add('hidden');
+  } else {
+    renderAssignPanel();
+  }
+  return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter, stagingFilter: hasStagingFilter, stagingMeta: hasStagingMeta, checkedByFilter: hasCheckedByFilter };
+}
+function setLoading(value) {
+  $('#loading').classList.toggle('hidden', !value);
+  if (value && !state.data) {
+    $('#tableWrap').classList.add('hidden');
+    $('#mobileList').classList.add('hidden');
+    $('#emptyState').classList.add('hidden');
+  }
+}
+function setRefreshButtonState() {
+  const button = $('#refreshBtn');
+  if (button) button.disabled = state.refreshInFlight || state.mutationsInFlight > 0;
+}
+
+function beginMutation() {
+  state.mutationsInFlight += 1;
+  setRefreshButtonState();
+}
+
+function endMutation(options) {
+  state.mutationsInFlight = Math.max(0, state.mutationsInFlight - 1);
+  if (options && options.suppressPendingRefresh) state.refreshPending = false;
+  setRefreshButtonState();
+  if (state.mutationsInFlight === 0 && state.refreshPending && !state.refreshInFlight) {
+    state.refreshPending = false;
+    setTimeout(() => loadData({ silent: true }), 0);
+  }
+}
+
+function refreshClockLabel() {
+  const parts = new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23'
+  }).formatToParts(new Date());
+  const pick = (type) => {
+    const part = parts.find((item) => item.type === type);
+    return part ? part.value : '';
+  };
+  return pick('year') + '-' + pick('month') + '-' + pick('day') + ' ' +
+    pick('hour') + ':' + pick('minute') + ':' + pick('second');
+}
+
+async function loadData(options) {
+  const opts = options || {};
+  const silent = Boolean(opts.silent);
+  const keepNotice = Boolean(opts.keepNotice);
+  const refreshMeta = $('#refreshMeta');
+
+  if (!configuredBackend()) {
+    setConnection('error', 'Backend belum disetel');
+    showNotice('Isi URL deployment Apps Script pada APP_CONFIG.backendUrl sebelum memublikasikan front end.', 'error');
+    setLoading(false);
+    $('#emptyState').classList.remove('hidden');
+    $('#emptyTitle').textContent = 'Konfigurasi backend belum lengkap';
+    $('#emptyCopy').textContent = 'Simpan URL deployment Apps Script pada file index.html, lalu publikasikan ulang GitHub Pages.';
+    return false;
+  }
+
+  if (state.mutationsInFlight > 0) {
+    state.refreshPending = true;
+    if (opts.manual && refreshMeta) refreshMeta.textContent = 'Menunggu penyimpanan selesai…';
+    return false;
+  }
+  if (state.refreshInFlight) {
+    state.refreshPending = true;
+    return false;
+  }
+
+  state.refreshInFlight = true;
+  const queryRevision = state.queryRevision;
+  setRefreshButtonState();
+  const refreshButton = $('#refreshBtn');
+  if (refreshButton) refreshButton.classList.add('is-refreshing');
+  if (opts.manual && refreshMeta) refreshMeta.textContent = 'Memperbarui data…';
+  if (!silent && !state.data) setLoading(true);
+
+  try {
+    const isRunnerScope = Boolean(state.session && state.session.role === 'runner');
+    const result = await postForm('getDashboard', {
+      page: state.page,
+      pageSize: APP_CONFIG.pageSize,
+      search: state.search,
+      status: state.status,
+      category: state.activeCategory,
+      checklistFilter: state.checklistFilter,
+      bindedFilter: state.bindedFilter,
+      stagingFilter: isRunnerScope ? '' : state.stagingFilter,
+      checkedBy: state.checkedByMe ? getCheckerName() : '',
+      assignedToMe: isRunnerScope && state.runnerTab === 'mine'
+    }, 60000);
+
+    // A read started before an operator write may return an older snapshot.
+    if (state.mutationsInFlight > 0 || queryRevision !== state.queryRevision) {
+      state.refreshPending = true;
+      return false;
+    }
+
+    const alertItems = Array.isArray(result.data && result.data.items) ? result.data.items : [];
+    const alertSignature = [state.session ? state.session.role + ':' + (state.session.opsId || '') : '', state.runnerTab, state.page, state.search, state.status, state.activeCategory, state.checklistFilter, state.bindedFilter, state.stagingFilter, state.checkedByMe ? getCheckerName().toLowerCase() : ''].join('\u001f');
+    let newAlertItems = [];
+    let knownIds = state.knownIdsBySignature.get(alertSignature);
+    if (!knownIds) {
+      knownIds = new Set(alertItems.map((item) => item.id));
+      state.knownIdsBySignature.set(alertSignature, knownIds);
+      if (state.knownIdsBySignature.size > 8) {
+        const oldestKey = state.knownIdsBySignature.keys().next().value;
+        state.knownIdsBySignature.delete(oldestKey);
+      }
+    } else {
+      newAlertItems = alertItems.filter((item) => !knownIds.has(item.id));
+      alertItems.forEach((item) => knownIds.add(item.id));
+    }
+    state.highlightIds = new Set(newAlertItems.map((item) => item.id));
+    const capabilities = renderDashboard(result.data || {});
+    state.lastRefreshedAt = Date.now();
+    if (refreshMeta) refreshMeta.textContent = 'Terakhir diperbarui ' + refreshClockLabel() + ' WIB';
+    const backendWarnings = [];
+    if (!capabilities.checklistTabs) backendWarnings.push('Backend belum mendukung tab Belum Checklist/Done.');
+    if (!capabilities.bindedFilter) backendWarnings.push('Backend belum mendukung filter Binded Qty.');
+    if (!capabilities.stagingFilter) backendWarnings.push('Backend belum mendukung filter Staging Area.');
+    if (capabilities.stagingFilter && !capabilities.stagingMeta) backendWarnings.push('Backend belum mendukung progres area dan ringkasan shift.');
+    if (!capabilities.checkedByFilter) backendWarnings.push('Backend belum mendukung filter "Dicentang oleh saya".');
+    if (backendWarnings.length) {
+      backendWarnings.push('Pasang Code.gs terbaru dan deploy versi baru. Fitur yang belum didukung disembunyikan agar hasil filter tidak menyesatkan.');
+      showNotice(backendWarnings.join(' '), 'error');
+    } else if (!keepNotice) {
+      showNotice('');
+    }
+    if (newAlertItems.length) {
+      const highBinded = newAlertItems.filter((item) => Number(item.binded || 0) >= NEW_ALERT_MIN_BINDED);
+      if (state.newAlert && highBinded.length) {
+        playNewTaskBeep();
+        const sample = highBinded.slice(0, 3).map((item) => item.id + ' (Binded ' + formatNumber(item.binded) + ')').join(', ');
+        toast(highBinded.length + ' task Binded tinggi baru' + (state.stagingFilter ? ' di ' + state.stagingFilter : '') + ': ' + sample + (highBinded.length > 3 ? ', …' : ''));
+      } else {
+        toast(newAlertItems.length + ' task baru masuk.');
+      }
+    }
+    clearTimeout(state.highlightTimer);
+    if (state.highlightIds.size) {
+      state.highlightTimer = setTimeout(() => {
+        state.highlightIds.clear();
+        document.querySelectorAll('.row-new, .mobile-card.new').forEach((el) => el.classList.remove('row-new', 'new'));
+      }, 30000);
+    }
+    state.connected = true;
+    return true;
+  } catch (error) {
+    if (error && error.code === 'AUTH' && state.session) {
+      handleAuthLost('Sesi berakhir. Silakan masuk lagi.');
+      return false;
+    }
+    state.connected = false;
+    state.csrfToken = '';
+    setConnection('error', 'Tidak terhubung');
+    showNotice(error.message + ' Jika diminta login, gunakan “Buka login backend”, lalu muat ulang.', 'error');
+    if (refreshMeta) refreshMeta.textContent = 'Refresh gagal · ' + refreshClockLabel() + ' WIB';
+    return false;
+  } finally {
+    state.refreshInFlight = false;
+    if (refreshButton) refreshButton.classList.remove('is-refreshing');
+    setRefreshButtonState();
+    setLoading(false);
+
+    if (state.refreshPending && state.mutationsInFlight === 0) {
+      state.refreshPending = false;
+      setTimeout(() => loadData({ silent: true }), 0);
+    }
+  }
+}
+
+function startAutoRefresh() {
+  if (state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
+  state.autoRefreshTimer = setInterval(() => {
+    if (!state.session) return;
+    if (document.visibilityState !== 'visible') return;
+    if (state.mutationsInFlight > 0 || state.refreshInFlight) return;
+    loadData({ silent: true });
+  }, APP_CONFIG.autoRefreshMs);
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!state.session) return;
+  if (document.visibilityState !== 'visible') return;
+  if (state.mutationsInFlight > 0 || state.refreshInFlight) return;
+  if (!state.lastRefreshedAt || Date.now() - state.lastRefreshedAt >= APP_CONFIG.autoRefreshMs) {
+    loadData({ silent: true });
+  }
+});
+function scheduleSearch() {
+  clearTimeout(state.debounceTimer);
+  state.debounceTimer = setTimeout(() => { state.page = 1; loadData(); }, 280);
+}
+async function onChecklistChange(event) {
+  const checkbox = event.currentTarget;
+  const taskId = checkbox.dataset.check;
+  const nextValue = checkbox.checked;
+  if (!state.busyIds) state.busyIds = new Set();
+  if (state.busyIds.has(taskId)) return;
+  const item = state.data && state.data.items && state.data.items.find((row) => row.id === taskId);
+  if (!item) return;
+  if (nextValue && !requireCheckerName(checkbox)) return;
+  const oldValue = item.checklistChecked;
+  beginMutation();
+  item.checklistChecked = nextValue;
+  state.busyIds.add(taskId);
+  renderRows(state.data);
+  let saved = false;
+  try {
+    const response = await postForm('setChecklist', { taskId: taskId, checked: nextValue, checkerName: getCheckerName() }, 45000);
+    const savedData = response && response.data ? response.data : {};
+    item.checklistBy = nextValue ? (savedData.checkedBy || '') : '';
+    item.checklistAt = nextValue ? (savedData.updatedAt || '') : '';
+    saved = true;
+    const savedBy = item.checklistBy && item.checklistBy !== 'Tidak diketahui' ? ' oleh ' + item.checklistBy : '';
+    toast(nextValue
+      ? 'Checklist disimpan' + savedBy + '. Task dipindahkan ke Done.'
+      : 'Checklist dibatalkan. Task kembali ke Belum Checklist.',
+      nextValue ? { label: 'Batalkan', onClick: () => undoChecklistChange(taskId, item) } : undefined);
+  } catch (error) {
+    item.checklistChecked = oldValue;
+    showNotice(error.message, 'error');
+    toast('Checklist belum tersimpan.');
+  } finally {
+    state.busyIds.delete(taskId);
+    renderRows(state.data);
+    endMutation({ suppressPendingRefresh: saved });
+  }
+  if (saved) await loadData({ manual: true });
+}
+async function undoChecklistChange(taskId, item) {
+  if (!item || !state.busyIds || state.busyIds.has(taskId)) return;
+  const oldValue = item.checklistChecked;
+  beginMutation();
+  item.checklistChecked = false;
+  state.busyIds.add(taskId);
+  renderRows(state.data);
+  let saved = false;
+  try {
+    await postForm('setChecklist', { taskId: taskId, checked: false, checkerName: getCheckerName() }, 45000);
+    saved = true;
+    toast('Centang dibatalkan. Task kembali ke Belum Checklist.');
+  } catch (error) {
+    item.checklistChecked = oldValue;
+    showNotice(error.message, 'error');
+    toast('Pembatalan belum tersimpan.');
+  } finally {
+    state.busyIds.delete(taskId);
+    renderRows(state.data);
+    endMutation({ suppressPendingRefresh: saved });
+  }
+  if (saved) await loadData({ manual: true });
+}
+let pendingImportResolve = null;
+function confirmImport(file) {
+  return new Promise((resolve) => {
+    pendingImportResolve = resolve;
+    $('#importModalFile').textContent = file.name + ' · ' + (file.size / 1024).toFixed(1).replace('.', ',') + ' KB';
+    $('#importModal').classList.add('show');
+    $('#importConfirm').focus();
+  });
+}
+function closeImportModal(confirmed) {
+  $('#importModal').classList.remove('show');
+  const resolve = pendingImportResolve;
+  pendingImportResolve = null;
+  if (resolve) resolve(Boolean(confirmed));
+}
+async function readFileAsText(file) {
+  if (typeof file.text === 'function') return file.text();
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('File CSV gagal dibaca pada browser.'));
+    reader.readAsText(file, 'UTF-8');
+  });
+}
+async function importSelectedFile(file) {
+  if (!file) return;
+  if (!/\.csv$/i.test(file.name)) { toast('Pilih file berekstensi .csv.'); $('#csvFile').value = ''; return; }
+  if (file.size > APP_CONFIG.maxUploadBytes) { toast('File terlalu besar. Batas upload 2 MB.'); $('#csvFile').value = ''; return; }
+  const confirmed = await confirmImport(file);
+  if (!confirmed) { $('#csvFile').value = ''; return; }
+  const button = $('#uploadBtn');
+  button.disabled = true;
+  beginMutation();
+  showNotice('Membaca dan memvalidasi CSV…');
+  setLoading(true);
+  let importedSuccessfully = false;
+  try {
+    const content = await readFileAsText(file);
+    const importResponse = await postForm('importCsv', { filename: file.name, content: content }, 120000);
+    const importData = importResponse && importResponse.data ? importResponse.data : {};
+    state.page = 1;
+    state.queryRevision += 1;
+    importedSuccessfully = true;
+    const rowCount = Number(importData.rowsImported || 0);
+    const duplicateCount = Number(importData.duplicateRowsSkipped || 0);
+    showNotice('Impor selesai: ' + file.name + ' · ' + formatNumber(rowCount) + ' baris diimpor' +
+      (duplicateCount > 0 ? ' · ' + formatNumber(duplicateCount) + ' baris duplikat diabaikan' : '') +
+      ' · data CSV sebelumnya sudah diganti. Checklist tetap tersimpan.');
+    toast('CSV berhasil diimpor.' + (duplicateCount > 0 ? ' ' + formatNumber(duplicateCount) + ' baris duplikat diabaikan.' : ''));
+  } catch (error) {
+    showNotice(error.message, 'error');
+    toast('CSV tidak berhasil diimpor.');
+  } finally {
+    setLoading(false);
+    button.disabled = false;
+    $('#csvFile').value = '';
+    endMutation({ suppressPendingRefresh: importedSuccessfully });
+  }
+  if (importedSuccessfully) await loadData({ manual: true, keepNotice: true });
+}
+
+function getStagingFavorites(options) {
+  const byName = new Map();
+  options.forEach((opt) => { if (opt && opt.name) byName.set(opt.name, opt); });
+  const usage = state.stagingUsage || {};
+  const used = Object.keys(usage).filter((name) => byName.has(name))
+    .sort((a, b) => (usage[b] || 0) - (usage[a] || 0));
+  const picks = used.slice(0, 3);
+  if (picks.length < 3) {
+    options.slice()
+      .sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'))
+      .forEach((opt) => { if (picks.length < 3 && picks.indexOf(opt.name) < 0) picks.push(opt.name); });
+  }
+  return picks;
+}
+function renderStagingBar(options, selected) {
+  const bar = $('#stagingBar');
+  const metaReady = Array.isArray(options) && options.some((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
+  if (!metaReady) { bar.classList.add('hidden'); bar.innerHTML = ''; return; }
+  const byName = new Map();
+  options.forEach((opt) => { if (opt && opt.name) byName.set(opt.name, opt); });
+  const favorites = getStagingFavorites(options);
+  const chips = ['<button type="button" class="staging-chip' + (selected ? '' : ' active') + '" data-staging-chip="">Semua area</button>'];
+  favorites.forEach((name) => {
+    const opt = byName.get(name) || { open: 0 };
+    chips.push('<button type="button" class="staging-chip' + (selected === name ? ' active' : '') + '" data-staging-chip="' + escapeHtml(name) + '">' + escapeHtml(name) + ' · ' + formatNumber(opt.open || 0) + ' terbuka</button>');
+  });
+  if (selected && !byName.has(selected)) {
+    chips.push('<button type="button" class="staging-chip active" data-staging-chip="' + escapeHtml(selected) + '">' + escapeHtml(selected) + '</button>');
+  }
+  bar.innerHTML = chips.join('') +
+    '<span class="staging-tools">' +
+    '<button type="button" class="staging-toggle" id="copyStagingLink" title="Salin tautan area terpilih">Salin tautan area</button>' +
+    '<button type="button" class="staging-toggle" id="shiftSummaryBtn">Ringkasan shift</button>' +
+    '<button type="button" class="staging-toggle' + (state.newAlert ? ' is-on' : '') + '" id="newAlertToggle" aria-pressed="' + (state.newAlert ? 'true' : 'false') + '">Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif') + '</button>' +
+    '</span>';
+  bar.querySelectorAll('[data-staging-chip]').forEach((button) => button.addEventListener('click', () => {
+    const value = button.dataset.stagingChip || '';
+    if (value === state.stagingFilter) return;
+    setStagingFilterValue(value);
+  }));
+  $('#copyStagingLink').addEventListener('click', copyStagingLink);
+  $('#shiftSummaryBtn').addEventListener('click', openShiftSummary);
+  $('#newAlertToggle').addEventListener('click', toggleNewAlert);
+  bar.classList.remove('hidden');
+}
+function updateAreaLoadToggle_(options) {
+  const panel = $('#areaLoadPanel');
+  const button = $('#areaLoadToggle');
+  if (!panel || !button) return;
+  panel.classList.toggle('collapsed', !state.areaLoadOpen);
+  button.setAttribute('aria-expanded', state.areaLoadOpen ? 'true' : 'false');
+  button.textContent = state.areaLoadOpen ? 'Sembunyikan' : 'Tampilkan';
+  const summary = $('#areaLoadSummary');
+  if (summary && Array.isArray(options)) {
+    const openTasks = options.reduce((sum, opt) => sum + Number((opt && opt.open) || 0), 0);
+    const openBinded = options.reduce((sum, opt) => sum + Number((opt && opt.openBinded) || 0), 0);
+    summary.textContent = options.length
+      ? formatNumber(options.length) + ' area · ' + formatNumber(openTasks) + ' task terbuka · Binded terbuka ' + formatNumber(openBinded) + '. Klik area untuk fokus.'
+      : 'Belum ada area.';
+  }
+}
+function setAreaLoadOpen(open) {
+  state.areaLoadOpen = Boolean(open);
+  try { localStorage.setItem(AREA_LOAD_KEY, state.areaLoadOpen ? '1' : '0'); } catch (error) {}
+  const options = Array.isArray(state.data && state.data.stagingOptions) ? state.data.stagingOptions : [];
+  updateAreaLoadToggle_(options);
+}
+function renderAreaLoad(options, selected) {
+  const panel = $('#areaLoadPanel');
+  const metaReady = Array.isArray(options) && options.length > 0 && options.every((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
+  if (!metaReady) { panel.classList.add('hidden'); $('#areaLoadGrid').innerHTML = ''; updateAreaLoadToggle_(Array.isArray(options) ? options : []); return; }
+  const sorted = options.slice().sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'));
+  const maxOpen = Math.max(1, ...sorted.map((opt) => opt.open || 0));
+  $('#areaLoadGrid').innerHTML = sorted.map((opt) => {
+    const pct = Math.round(((opt.open || 0) / maxOpen) * 100);
+    return '<button type="button" class="area-row' + (selected === opt.name ? ' active' : '') + '" data-area-row="' + escapeHtml(opt.name) + '">' +
+      '<div class="area-row-top"><strong>' + escapeHtml(opt.name) + '</strong><span>' + formatNumber(opt.open || 0) + ' terbuka / ' + formatNumber(opt.count || 0) + '</span></div>' +
+      '<div class="area-row-bar"><span style="width:' + pct + '%"></span></div>' +
+      '<div class="area-row-sub">' + formatNumber(opt.done || 0) + ' selesai · Binded terbuka ' + formatNumber(opt.openBinded || 0) + '</div></button>';
+  }).join('');
+  $('#areaLoadGrid').querySelectorAll('[data-area-row]').forEach((button) => button.addEventListener('click', () => {
+    const value = button.dataset.areaRow || '';
+    setStagingFilterValue(state.stagingFilter === value ? '' : value);
+  }));
+  updateAreaLoadToggle_(sorted);
+  panel.classList.remove('hidden');
+}
+function renderStagingProgress(options, selected) {
+  const card = $('#statProgress');
+  const opt = selected ? options.find((item) => item && item.name === selected) : null;
+  const ready = Boolean(opt && typeof opt.done === 'number' && typeof opt.open === 'number');
+  $('#statsGrid').classList.toggle('has-progress', ready);
+  card.classList.toggle('hidden', !ready);
+  if (!ready) return;
+  const total = Number(opt.count || 0);
+  const done = Number(opt.done || 0);
+  const pct = total ? Math.round((done / total) * 100) : 0;
+  $('#progressLabel').textContent = 'Progres ' + opt.name;
+  $('#progressValue').textContent = formatNumber(done) + ' / ' + formatNumber(total) + ' selesai (' + pct + '%)';
+  $('#progressBar').style.width = pct + '%';
+  $('#progressSub').textContent = formatNumber(opt.open || 0) + ' task terbuka · Binded terbuka ' + formatNumber(opt.openBinded || 0);
+}
+/* ---------- Hero tab: bagian utama tampil satu per satu ---------- */
+const HERO_TABS = Object.freeze({
+  pic: [
+    { key: 'assign', label: 'Tugas PIC', panel: 'assign' },
+    { key: 'list', label: 'Daftar task', panel: 'list' },
+    { key: 'summary', label: 'Ringkasan area', panel: 'summary' },
+    { key: 'history', label: 'Riwayat tugas', panel: 'history' }
+  ],
+  runner: [
+    { key: 'area', label: 'Area saya', panel: 'list', runnerTab: 'area' },
+    { key: 'mine', label: 'Tugas Saya', panel: 'list', runnerTab: 'mine' },
+    { key: 'summary', label: 'Ringkasan area', panel: 'summary' }
+  ]
+});
+function heroTabsForRole_(role) { return HERO_TABS[role] || []; }
+function savedHeroTab_(role) {
+  const tabs = heroTabsForRole_(role);
+  let saved = '';
+  try { saved = localStorage.getItem(HERO_KEY_PREFIX + role) || ''; } catch (error) {}
+  return tabs.some((tab) => tab.key === saved) ? saved : (tabs[0] ? tabs[0].key : '');
+}
+function saveHeroTab_(role, key) { try { localStorage.setItem(HERO_KEY_PREFIX + role, key); } catch (error) {} }
+function renderHeroTabs_() {
+  const nav = $('#heroTabs');
+  if (!nav) return;
+  const session = state.session;
+  const tabs = session ? heroTabsForRole_(session.role) : [];
+  if (!tabs.length) {
+    nav.innerHTML = '';
+    nav.classList.add('hidden');
+    document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.remove('active'));
+    return;
+  }
+  if (!tabs.some((tab) => tab.key === state.heroTab)) state.heroTab = savedHeroTab_(session.role);
+  nav.classList.remove('hidden');
+  nav.innerHTML = tabs.map((tab) =>
+    '<button type="button" class="hero-tab' + (state.heroTab === tab.key ? ' active' : '') + '" role="tab" aria-selected="' + (state.heroTab === tab.key ? 'true' : 'false') + '" data-hero-tab="' + escapeHtml(tab.key) + '">' + escapeHtml(tab.label) + '</button>').join('');
+  nav.querySelectorAll('[data-hero-tab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.heroTab)));
+  const current = tabs.find((tab) => tab.key === state.heroTab) || tabs[0];
+  document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.hero === current.panel));
+}
+function setHeroTab_(key) {
+  const session = state.session;
+  if (!session) return;
+  const target = heroTabsForRole_(session.role).find((tab) => tab.key === key);
+  if (!target) return;
+  state.heroTab = key;
+  saveHeroTab_(session.role, key);
+  renderHeroTabs_();
+  if (target.runnerTab && state.runnerTab !== target.runnerTab) {
+    state.runnerTab = target.runnerTab;
+    state.page = 1;
+    state.queryRevision += 1;
+    loadData();
+  }
+}
+function initHeroForRole_(role) {
+  state.heroTab = savedHeroTab_(role);
+  const def = heroTabsForRole_(role).find((tab) => tab.key === state.heroTab);
+  if (role === 'runner' && def && def.runnerTab) state.runnerTab = def.runnerTab;
+  renderHeroTabs_();
+}
+
+/* ---------- Peran runner: tab Area / Tugas Saya ---------- */
+function areaMatches_(staging, area) {
+  const s = String(staging || '').trim().toUpperCase();
+  const a = String(area || '').trim().toUpperCase();
+  return Boolean(a && s && (s === a || s.indexOf(a) === 0));
+}
+function renderRunnerBar(options) {
+  const bar = $('#stagingBar');
+  const session = state.session || {};
+  const areaOpen = options.filter((opt) => opt && areaMatches_(opt.name, session.area)).reduce((sum, opt) => sum + Number(opt.open || 0), 0);
+  const assignedOpen = Number((state.data && state.data.stats && state.data.stats.runnerAssignedOpen) || 0);
+  bar.innerHTML =
+    '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? '' : ' active') + '" data-rtab="area">Area ' + escapeHtml(session.area || '—') + ' · ' + formatNumber(areaOpen) + ' terbuka</button>' +
+    '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? ' active' : '') + '" data-rtab="mine">Tugas Saya · ' + formatNumber(assignedOpen) + '</button>' +
+    '<span class="staging-tools"><button type="button" class="staging-toggle' + (state.newAlert ? ' is-on' : '') + '" id="newAlertToggle" aria-pressed="' + (state.newAlert ? 'true' : 'false') + '">Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif') + '</button></span>';
+  bar.querySelectorAll('[data-rtab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.rtab)));
+  $('#newAlertToggle').addEventListener('click', toggleNewAlert);
+  bar.classList.remove('hidden');
+}
+
+/* ---------- Tugas PIC: filter abjad, bagi tugas, riwayat ---------- */
+const ASSIGN_PICK_PAGE_SIZE = 5;
+function assignAreas_() {
+  const options = Array.isArray(state.data && state.data.stagingOptions) ? state.data.stagingOptions : [];
+  return options.filter((opt) => opt && opt.name).map((opt) => ({
+    name: opt.name,
+    open: Number(opt.open || 0),
+    assignedTo: Array.isArray(opt.assignedTo) ? opt.assignedTo : []
+  }));
+}
+function matchingAssignAreas_(letter, query) {
+  const L = String(letter || '').toUpperCase();
+  const Q = String(query || '').trim().toLowerCase();
+  let result = assignAreas_();
+  if (L) result = result.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
+  if (Q) result = result.filter((area) => area.name.toLowerCase().indexOf(Q) >= 0);
+  return result;
+}
+function checkedPickAreas_() {
+  const map = state.assignPickChecked || {};
+  return assignAreas_().filter((area) => map[area.name]);
+}
+function renderPickNotice_() {
+  const box = $('#pickNotice');
+  if (!box) return;
+  box.textContent = state.pickNotice || '';
+  box.classList.toggle('error', Boolean(state.pickNoticeIsError));
+  box.classList.toggle('hidden', !state.pickNotice);
+}
+function renderPickBulk_() {
+  const bar = $('#pickBulk');
+  if (!bar) return;
+  renderPickNotice_();
+  if (!state.session || state.session.role !== 'pic' || !state.letter) {
+    bar.classList.add('hidden');
+    bar.innerHTML = '';
+    return;
+  }
+  const roster = (state.petugas || []).slice();
+  const checked = checkedPickAreas_();
+  const totalOpen = checked.reduce((sum, area) => sum + Number(area.open || 0), 0);
+  const matched = matchingAssignAreas_(state.letter, state.assignSearch);
+  let orderedRoster = roster;
+  if (checked.length) {
+    const pref = runnerCandidates_(checked[0].name);
+    orderedRoster = pref.concat(roster.filter((person) => pref.indexOf(person) < 0));
+  } else {
+    orderedRoster = roster.slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+  }
+  if (!state.pickRunnerOpsId || !orderedRoster.some((person) => person.opsId === state.pickRunnerOpsId)) {
+    state.pickRunnerOpsId = orderedRoster.length ? orderedRoster[0].opsId : '';
+  }
+  bar.classList.remove('hidden');
+  const head = '<div class="pick-bulk-head"><strong>' + formatNumber(checked.length) + ' staging dicentang</strong><span class="pick-meta">dari ' + formatNumber(matched.length) + ' staging huruf ' + escapeHtml(state.letter) + ' · ' + formatNumber(totalOpen) + ' task terbuka</span>';
+  if (!roster.length) {
+    bar.innerHTML = head + '</div><div class="pick-meta">Tab Petugas masih kosong. Tambah runner lewat bagian "Input runner" di atas sebelum membagikan tugas.</div>';
+    return;
+  }
+  bar.innerHTML = head +
+    '<span class="pick-bulk-actions"><button type="button" class="staging-toggle" id="pickCheckAll">Centang semua</button><button type="button" class="staging-toggle" id="pickCheckNone">Kosongkan</button></span></div>' +
+    '<div class="assign-controls"><label class="pick-meta">Runner <select id="pickRunner" aria-label="Pilih runner">' +
+    orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '"' + (person.opsId === state.pickRunnerOpsId ? ' selected' : '') + '>' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ' · beban ' + formatNumber(person.load || 0) + ' binded</option>').join('') +
+    '</select></label><label class="pick-meta">Batas waktu <input type="time" id="pickDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label>' +
+    '<button type="button" class="assign-btn" id="pickAssignAll"' + (state.pickBusy || !checked.length ? ' disabled' : '') + '>' + (state.pickBusy ? 'Membagikan…' : 'Bagikan task staging tercentang') + '</button></div>' +
+    '<div class="pick-meta">Semua task terbuka di staging yang dicentang dibagikan ke runner terpilih. Untuk memilih sebagian task, klik "Bagi tugas" di baris staging.</div>';
+  bar.querySelector('#pickRunner').addEventListener('change', (event) => { state.pickRunnerOpsId = event.target.value; });
+  bar.querySelector('#pickDeadline').addEventListener('change', (event) => { state.assignDeadline = event.target.value; });
+  bar.querySelector('#pickCheckAll').addEventListener('click', () => {
+    const map = state.assignPickChecked || {};
+    matched.forEach((area) => { map[area.name] = true; });
+    state.assignPickChecked = map;
+    renderAssignPanel();
+  });
+  bar.querySelector('#pickCheckNone').addEventListener('click', () => {
+    state.assignPickChecked = {};
+    renderAssignPanel();
+  });
+  bar.querySelector('#pickAssignAll').addEventListener('click', assignCheckedStaging_);
+}
+async function assignCheckedStaging_() {
+  if (state.pickBusy) return;
+  const runner = (state.petugas || []).find((person) => person.opsId === state.pickRunnerOpsId);
+  const checked = checkedPickAreas_();
+  if (!checked.length) { state.pickNotice = 'Centang minimal satu staging.'; state.pickNoticeIsError = true; renderPickBulk_(); return; }
+  if (!runner) { state.pickNotice = 'Pilih runner terlebih dahulu.'; state.pickNoticeIsError = true; renderPickBulk_(); return; }
+  state.pickBusy = true;
+  state.pickNotice = '';
+  state.pickNoticeIsError = false;
+  renderAssignPanel();
+  const done = [];
+  const skipped = [];
+  let totalTasks = 0;
+  let changed = false;
+  let current = '';
+  try {
+    for (let index = 0; index < checked.length; index += 1) {
+      current = checked[index].name;
+      state.pickNotice = 'Membagikan staging ' + current + ' (' + (index + 1) + '/' + checked.length + ')…';
+      renderPickNotice_();
+      const response = await postForm('getStagingTasks', { stagingArea: current }, 45000);
+      const tasks = response.data && Array.isArray(response.data.tasks) ? response.data.tasks : [];
+      if (!tasks.length) { skipped.push(current); continue; }
+      await postForm('assignTasks', {
+        stagingArea: current,
+        deadline: state.assignDeadline || '',
+        mode: 'Checklist staging',
+        groups: [{ runnerName: runner.name, runnerOpsId: runner.opsId, ids: tasks.map((task) => task.id) }]
+      }, 60000);
+      done.push(current);
+      totalTasks += tasks.length;
+      changed = true;
+    }
+    state.pickBusy = false;
+    state.assignPickChecked = {};
+    state.assignTasks = null;
+    const parts = [];
+    if (done.length) parts.push(formatNumber(totalTasks) + ' task di ' + formatNumber(done.length) + ' staging (' + done.join(', ') + ') dibagikan ke ' + runner.name + '.');
+    else parts.push('Tidak ada task terbuka yang dibagikan ke ' + runner.name + '.');
+    if (skipped.length) parts.push('Tanpa task terbuka: ' + skipped.join(', ') + '.');
+    state.pickNotice = parts.join(' ');
+    state.pickNoticeIsError = false;
+    if (changed) {
+      toast('Tugas dibagikan ke runner.');
+      await loadData({ manual: true, keepNotice: true });
+    }
+    if (state.assignArea) await loadStagingTasks(state.assignArea);
+    else renderAssignPanel();
+  } catch (error) {
+    state.pickBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.pickNotice = 'Staging ' + current + ' gagal dibagikan' + (done.length ? ' setelah ' + formatNumber(done.length) + ' staging berhasil' : '') + ': ' + (error && error.message ? error.message : 'Coba lagi.');
+    state.pickNoticeIsError = true;
+    toast('Tugas belum tersimpan.');
+    if (changed) {
+      state.assignTasks = null;
+      await loadData({ manual: true, keepNotice: true });
+    }
+    renderAssignPanel();
+  }
+}
+function runnerCandidates_(area) {
+  const roster = state.petugas || [];
+  const inArea = roster.filter((person) => areaMatches_(area, person.area));
+  return inArea.length ? inArea : roster;
+}
+/* ---------- Input runner dari menu PIC ---------- */
+function setRunnerNotice_(message, isError) {
+  state.runnerNotice = message || '';
+  state.runnerNoticeIsError = Boolean(isError);
+  const box = $('#runnerNotice');
+  if (!box) return;
+  box.textContent = state.runnerNotice;
+  box.classList.toggle('error', state.runnerNoticeIsError);
+  box.classList.toggle('hidden', !state.runnerNotice);
+}
+function applyRunnerFormVisibility_() {
+  const form = $('#runnerManageForm');
+  const toggle = $('#runnerFormToggle');
+  if (!form || !toggle) return;
+  form.classList.toggle('hidden', !state.runnerFormOpen);
+  toggle.textContent = state.runnerFormOpen ? 'Tutup form' : '＋ Tambah runner';
+  const save = $('#runnerSaveBtn');
+  if (save) save.textContent = state.runnerEditId ? 'Simpan perubahan' : 'Tambah runner';
+}
+function closeRunnerForm_() {
+  state.runnerFormOpen = false;
+  state.runnerEditId = '';
+  ['runnerOpsId', 'runnerNameInput', 'runnerAreaInput', 'runnerPicInput'].forEach((id) => {
+    const input = $('#' + id);
+    if (input) input.value = '';
+  });
+  applyRunnerFormVisibility_();
+}
+function openRunnerForm_(person) {
+  state.runnerFormOpen = true;
+  state.runnerEditId = person ? person.opsId : '';
+  $('#runnerOpsId').value = person ? person.opsId : '';
+  $('#runnerNameInput').value = person ? person.name : '';
+  $('#runnerAreaInput').value = person ? person.area : '';
+  $('#runnerPicInput').value = person && Array.isArray(person.operators) ? person.operators.join(', ') : '';
+  setRunnerNotice_('', false);
+  applyRunnerFormVisibility_();
+  renderRunnerManager_();
+  const input = $('#' + (person ? 'runnerNameInput' : 'runnerOpsId'));
+  if (input) input.focus();
+}
+function renderRunnerManager_() {
+  const list = $('#runnerList');
+  if (!list) return;
+  const roster = (state.petugas || []).slice().sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+  const count = $('#runnerCount');
+  if (count) count.textContent = roster.length ? formatNumber(roster.length) + ' runner terdaftar' : 'Belum ada runner';
+  setRunnerNotice_(state.runnerNotice, state.runnerNoticeIsError);
+  list.innerHTML = roster.length ? roster.map((person) =>
+    '<div class="pick-row runner-row"><div><span class="pick-name">' + escapeHtml(person.name) + '</span>' +
+    '<span class="pick-badge">' + escapeHtml(person.opsId) + '</span>' +
+    '<span class="pick-badge">Area ' + escapeHtml(person.area || '—') + '</span>' +
+    '<div class="pick-meta">PIC: ' + (person.operators && person.operators.length ? escapeHtml(person.operators.join(', ')) : '—') + ' · beban ' + formatNumber(person.load || 0) + ' binded</div></div>' +
+    '<div class="runner-row-actions"><button type="button" class="secondary" data-runner-edit="' + escapeHtml(person.opsId) + '">Ubah</button>' +
+    '<button type="button" class="secondary" data-runner-delete="' + escapeHtml(person.opsId) + '">Hapus</button></div></div>').join('')
+    : '<div class="runner-empty">Belum ada runner. Tambah runner agar bisa login dan menerima tugas.</div>';
+  list.querySelectorAll('[data-runner-edit]').forEach((button) => button.addEventListener('click', () => {
+    const person = roster.find((item) => item.opsId === button.dataset.runnerEdit);
+    if (person) openRunnerForm_(person);
+  }));
+  list.querySelectorAll('[data-runner-delete]').forEach((button) => button.addEventListener('click', () => deleteRunner_(button.dataset.runnerDelete)));
+  applyRunnerFormVisibility_();
+}
+async function saveRunner_(event) {
+  event.preventDefault();
+  if (state.runnerBusy) return;
+  const payload = {
+    opsId: $('#runnerOpsId').value.trim(),
+    name: $('#runnerNameInput').value.trim(),
+    area: $('#runnerAreaInput').value.trim(),
+    pic: $('#runnerPicInput').value.trim(),
+    originalOpsId: state.runnerEditId || ''
+  };
+  if (!payload.opsId || !payload.name || !payload.area) {
+    setRunnerNotice_('Isi OPS ID, Nama, dan Staging Area runner.', true);
+    return;
+  }
+  state.runnerBusy = true;
+  const button = $('#runnerSaveBtn');
+  if (button) button.disabled = true;
+  try {
+    await postForm('savePetugas', payload, 45000);
+    state.runnerNotice = 'Runner ' + payload.name + ' (' + payload.opsId + ') tersimpan.';
+    closeRunnerForm_();
+    setRunnerNotice_(state.runnerNotice, false);
+    toast('Runner tersimpan.');
+    await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    setRunnerNotice_(error.message || 'Runner gagal disimpan.', true);
+  } finally {
+    state.runnerBusy = false;
+    if (button) button.disabled = false;
+    renderRunnerManager_();
+  }
+}
+async function deleteRunner_(opsId) {
+  if (state.runnerBusy) return;
+  const person = (state.petugas || []).find((item) => item.opsId === opsId);
+  const label = person ? person.name + ' (' + opsId + ')' : opsId;
+  if (typeof window.confirm === 'function' && !window.confirm('Hapus runner ' + label + ' dari tab Petugas?')) return;
+  state.runnerBusy = true;
+  try {
+    await postForm('deletePetugas', { opsId: opsId }, 45000);
+    if (state.runnerEditId === opsId) closeRunnerForm_();
+    state.runnerNotice = 'Runner ' + label + ' dihapus.';
+    setRunnerNotice_(state.runnerNotice, false);
+    toast('Runner dihapus.');
+    await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    setRunnerNotice_(error.message || 'Runner gagal dihapus.', true);
+  } finally {
+    state.runnerBusy = false;
+    renderRunnerManager_();
+  }
+}
+function renderAssignPanel() {
+  const panel = $('#assignPanel');
+  if (!state.session || state.session.role !== 'pic') {
+    panel.classList.add('hidden');
+    state.assignTasks = null;
+    renderHistoryPanel();
+    return;
+  }
+  panel.classList.remove('hidden');
+  renderRunnerManager_();
+  const all = assignAreas_();
+  if (state.assignArea && !all.some((area) => area.name === state.assignArea)) {
+    state.assignArea = '';
+    state.assignTasks = null;
+  }
+  const letters = [...new Set(all.map((area) => area.name[0].toUpperCase()).filter(Boolean))].sort();
+  const matched = matchingAssignAreas_(state.letter, state.assignSearch);
+  const checklistMode = Boolean(state.letter);
+  const totalPages = checklistMode ? 1 : Math.max(1, Math.ceil(matched.length / ASSIGN_PICK_PAGE_SIZE));
+  state.assignPickPage = checklistMode ? 1 : Math.min(Math.max(1, Number(state.assignPickPage) || 1), totalPages);
+  const pageStart = (state.assignPickPage - 1) * ASSIGN_PICK_PAGE_SIZE;
+  const pageItems = checklistMode ? matched : matched.slice(pageStart, pageStart + ASSIGN_PICK_PAGE_SIZE);
+  const searchInput = $('#pickSearch');
+  if (searchInput && searchInput.value !== state.assignSearch) searchInput.value = state.assignSearch;
+  $('#letterBar').innerHTML = '<button type="button" class="letter-btn' + (state.letter ? '' : ' active') + '" data-letter="">Semua</button>' +
+    letters.map((letter) => '<button type="button" class="letter-btn' + (state.letter === letter ? ' active' : '') + '" data-letter="' + escapeHtml(letter) + '">' + escapeHtml(letter) + '</button>').join('') +
+    '<span class="pick-meta">' + (state.letter ? 'Checklist staging huruf ' + escapeHtml(state.letter) + ': ' + formatNumber(matched.length) + ' area' : 'Klik huruf untuk membuka checklist staging. Tanpa huruf, daftar 5 staging per halaman.') + '</span>';
+  $('#letterBar').querySelectorAll('.letter-btn').forEach((button) => button.addEventListener('click', () => {
+    state.letter = button.dataset.letter;
+    state.assignPickPage = 1;
+    state.assignPickChecked = {};
+    state.assignArea = '';
+    state.assignTasks = null;
+    state.assignNotice = '';
+    state.pickNotice = '';
+    state.pickNoticeIsError = false;
+    renderAssignPanel();
+  }));
+  const pager = $('#pickPager');
+  if (pager) {
+    if (!checklistMode && matched.length > ASSIGN_PICK_PAGE_SIZE) {
+      pager.innerHTML = '<button type="button" id="pickPrev"' + (state.assignPickPage <= 1 ? ' disabled' : '') + ' aria-label="Halaman staging sebelumnya">‹</button>' +
+        '<span>Hal ' + state.assignPickPage + ' / ' + totalPages + ' · ' + formatNumber(matched.length) + ' staging</span>' +
+        '<button type="button" id="pickNext"' + (state.assignPickPage >= totalPages ? ' disabled' : '') + ' aria-label="Halaman staging berikutnya">›</button>';
+    } else {
+      pager.innerHTML = matched.length ? '<span>' + formatNumber(matched.length) + ' staging</span>' : '';
+    }
+    const prevButton = pager.querySelector('#pickPrev');
+    const nextButton = pager.querySelector('#pickNext');
+    if (prevButton) prevButton.addEventListener('click', () => {
+      if (state.assignPickPage > 1) { state.assignPickPage -= 1; renderAssignPanel(); }
+    });
+    if (nextButton) nextButton.addEventListener('click', () => {
+      if (state.assignPickPage < totalPages) { state.assignPickPage += 1; renderAssignPanel(); }
+    });
+  }
+
+  const listEl = $('#pickList');
+  const checkedMap = state.assignPickChecked || {};
+  listEl.classList.toggle('checklist', checklistMode);
+  const areaInfoHtml = (area) => {
+    const people = runnerCandidates_(area.name).map((person) => person.name);
+    return '<span class="pick-name">' + escapeHtml(area.name) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
+      (area.assignedTo.length ? '<span class="pick-badge">Ditugaskan ke ' + escapeHtml(area.assignedTo.join(', ')) + '</span>' : '') +
+      '<div class="pick-meta">Petugas area ini: ' + (people.length ? escapeHtml(people.join(', ')) : 'belum ada di tab Petugas') + '</div>';
+  };
+  listEl.innerHTML = pageItems.length ? pageItems.map((area) => {
+    const info = areaInfoHtml(area);
+    if (checklistMode) {
+      const on = Boolean(checkedMap[area.name]);
+      return '<div class="pick-row pick-check' + (on ? ' active' : '') + '" data-pick-row="' + escapeHtml(area.name) + '">' +
+        '<label class="pick-checkbox-row"><input type="checkbox" data-pick-check="' + escapeHtml(area.name) + '"' + (on ? ' checked' : '') + '><span>' + info + '</span></label>' +
+        '<button type="button" class="secondary pick-detail-btn" data-pick="' + escapeHtml(area.name) + '">Bagi tugas</button></div>';
+    }
+    return '<div class="pick-row' + (state.assignArea === area.name ? ' active' : '') + '">' +
+      '<div>' + info + '</div>' +
+      '<button type="button" class="assign-btn" data-pick="' + escapeHtml(area.name) + '">Bagi tugas</button></div>';
+  }).join('') : '<div class="pick-meta">Tidak ada staging' + (state.letter ? ' yang diawali huruf ' + escapeHtml(state.letter) : '') + (state.assignSearch ? ' untuk pencarian "' + escapeHtml(state.assignSearch) + '"' : '') + '.</div>';
+  listEl.querySelectorAll('[data-pick-check]').forEach((input) => input.addEventListener('change', () => {
+    if (input.checked) checkedMap[input.dataset.pickCheck] = true;
+    else delete checkedMap[input.dataset.pickCheck];
+    state.assignPickChecked = checkedMap;
+    const row = input.closest('.pick-row');
+    if (row) row.classList.toggle('active', input.checked);
+    renderPickBulk_();
+  }));
+  listEl.querySelectorAll('[data-pick]').forEach((button) => button.addEventListener('click', () => {
+    if (state.assignArea === button.dataset.pick) {
+      state.assignArea = '';
+      state.assignTasks = null;
+      state.assignNotice = '';
+      renderAssignPanel();
+      return;
+    }
+    state.assignArea = button.dataset.pick;
+    state.assignTasks = null;
+    state.assignNotice = '';
+    renderAssignPanel();
+    loadStagingTasks(state.assignArea);
+  }));
+  renderPickBulk_();
+
+  const box = $('#assignBox');
+  const noticeHtml = () => state.assignNotice ? '<div class="assign-notice">✔ ' + escapeHtml(state.assignNotice) + '</div>' : '';
+  if (!state.assignArea) {
+    box.classList.add('hidden');
+    box.innerHTML = '';
+    renderHistoryPanel();
+    return;
+  }
+  box.classList.remove('hidden');
+  if (!state.assignTasks || state.assignTasks.stagingArea !== state.assignArea) {
+    box.innerHTML = '<div class="pick-meta">Memuat task staging ' + escapeHtml(state.assignArea) + '…</div>' + noticeHtml();
+    renderHistoryPanel();
+    return;
+  }
+  const roster = state.petugas || [];
+  const tasks = Array.isArray(state.assignTasks.tasks) ? state.assignTasks.tasks : [];
+  const pending = tasks.filter((task) => !task.assignedTo).length;
+  const candidates = runnerCandidates_(state.assignArea);
+  if (!roster.length) {
+    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + '</h3><div class="pick-meta">Tab Petugas masih kosong. Tambah runner lewat bagian "Input runner" di atas. Contoh: OPS-1024 | Rudi | A | Andi, Budi (PIC).</div>' + noticeHtml();
+    renderHistoryPanel();
+    return;
+  }
+  if (!tasks.length) {
+    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + ' · 0 task terbuka</h3><div class="pick-meta">Semua task di staging ini sudah selesai.</div>' + noticeHtml();
+    renderHistoryPanel();
+    return;
+  }
+  const orderedRoster = candidates.concat(roster.filter((person) => candidates.indexOf(person) < 0));
+  box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + ' · ' + formatNumber(tasks.length) + ' task terbuka' + (state.assignTasks.truncated ? ' (500 pertama)' : '') + '</h3>' +
+    tasks.map((task) => '<label class="assign-task"><input type="checkbox" data-assign-task="' + escapeHtml(task.id) + '"' + (task.assignedTo ? '' : ' checked') + '><span class="id-cell">' + escapeHtml(task.id) + '</span><span>' + formatNumber(task.binded) + ' binded · ' + escapeHtml(task.operator || '—') + '</span>' + (task.assignedTo ? '<span class="pick-badge">Sudah: ' + escapeHtml(task.assignedTo) + (task.deadline ? ' · ' + escapeHtml(task.deadline) : '') + '</span>' : '') + '</label>').join('') +
+    '<div class="assign-quick"><button type="button" class="staging-toggle" id="assignCheckAll">Pilih semua</button><button type="button" class="staging-toggle" id="assignCheckNone">Kosongkan</button><span class="pick-meta">' + formatNumber(pending) + ' task belum ditugaskan</span></div>' +
+    '<div class="assign-controls"><label class="pick-meta">Runner <select id="assignRunner" aria-label="Pilih runner">' +
+    orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '">' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ((person.operators && person.operators.length) ? ' · PIC ' + escapeHtml(person.operators.join(', ')) : '') + '</option>').join('') +
+    '</select></label><label class="pick-meta">Batas waktu <input type="time" id="assignDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label></div>' +
+    '<div class="assign-controls"><button type="button" class="assign-btn" id="assignAll"' + (state.assignBusy ? ' disabled' : '') + '>Bagikan semua (' + formatNumber(tasks.length) + ' task)</button>' +
+    '<button type="button" class="assign-btn" id="assignBalanced"' + (state.assignBusy ? ' disabled' : '') + '>Bagi rata</button>' +
+    '<button type="button" class="assign-btn" id="assignOperator"' + (state.assignBusy ? ' disabled' : '') + '>Bagi per operator</button>' +
+    '<button type="button" class="secondary" id="assignSubmit"' + (state.assignBusy ? ' disabled' : '') + '>Beri tugas yang dicentang</button></div>' +
+    '<div class="pick-meta">Bagi rata membagi task terbuka ke runner area ini, mulai dari yang beban Binded-nya paling ringan. Bagi per operator mengirim tiap operator ke runner yang biasa menanganinya. Runner melihat tugas ini di tab "Tugas Saya".</div>' + noticeHtml();
+
+  const checkboxes = () => [...box.querySelectorAll('input[type="checkbox"][data-assign-task]')];
+  box.querySelector('#assignDeadline').addEventListener('change', (event) => { state.assignDeadline = event.target.value; });
+  box.querySelector('#assignCheckAll').addEventListener('click', () => checkboxes().forEach((checkbox) => { checkbox.checked = true; }));
+  box.querySelector('#assignCheckNone').addEventListener('click', () => checkboxes().forEach((checkbox) => { checkbox.checked = false; }));
+  const deadlineNote = () => state.assignDeadline ? ' Batas waktu ' + state.assignDeadline + '.' : '';
+  const runnerByOpsId = (opsId) => orderedRoster.find((person) => person.opsId === opsId) || roster[0];
+  box.querySelector('#assignAll').addEventListener('click', () => {
+    const runner = runnerByOpsId(box.querySelector('#assignRunner').value);
+    const groups = [{ opsId: runner.opsId, name: runner.name, ids: tasks.map((task) => task.id) }];
+    runAssign_(groups, 'Bagikan semua', 'Semua ' + tasks.length + ' task di staging ' + state.assignArea + ' dibagikan ke ' + runner.name + '.' + deadlineNote());
+  });
+  box.querySelector('#assignSubmit').addEventListener('click', () => {
+    const runner = runnerByOpsId(box.querySelector('#assignRunner').value);
+    const ids = checkboxes().filter((checkbox) => checkbox.checked).map((checkbox) => checkbox.dataset.assignTask);
+    if (!ids.length) { state.assignNotice = 'Centang minimal satu task.'; renderAssignPanel(); return; }
+    runAssign_([{ opsId: runner.opsId, name: runner.name, ids: ids }], 'Pilih sebagian', ids.length + ' task di staging ' + state.assignArea + ' ditugaskan ke ' + runner.name + '.' + deadlineNote());
+  });
+  box.querySelector('#assignBalanced').addEventListener('click', () => {
+    const pool = tasks.filter((task) => !task.assignedTo);
+    const targets = pool.length ? pool : tasks;
+    const cand = candidates.map((person) => ({ opsId: person.opsId, name: person.name, load: Number(person.load || 0), ids: [] }));
+    targets.slice().sort((a, b) => Number(b.binded || 0) - Number(a.binded || 0)).forEach((task) => {
+      cand.sort((a, b) => a.load - b.load);
+      cand[0].load += Number(task.binded || 0);
+      cand[0].ids.push(task.id);
+    });
+    const groups = cand.filter((person) => person.ids.length);
+    const summary = groups.map((person) => person.name + ' ' + person.ids.length + ' task (' + formatNumber(person.ids.reduce((sum, id) => sum + Number((tasks.find((task) => task.id === id) || {}).binded || 0), 0)) + ' binded)').join(', ');
+    runAssign_(groups, 'Bagi rata', 'Bagi rata ' + targets.length + ' task di staging ' + state.assignArea + ': ' + summary + '.' + deadlineNote());
+  });
+  box.querySelector('#assignOperator').addEventListener('click', () => {
+    const pool = tasks.filter((task) => !task.assignedTo);
+    const targets = pool.length ? pool : tasks;
+    const byOperator = new Map();
+    targets.forEach((task) => {
+      const operator = String(task.operator || '—');
+      if (!byOperator.has(operator)) byOperator.set(operator, []);
+      byOperator.get(operator).push(task.id);
+    });
+    const groups = [];
+    const notes = [];
+    byOperator.forEach((ids, operator) => {
+      const handler = roster.find((person) => (person.operators || []).some((op) => op.toLowerCase() === operator.toLowerCase())) || candidates[0] || roster[0];
+      groups.push({ opsId: handler.opsId, name: handler.name, ids: ids });
+      notes.push(operator + ' → ' + handler.name + ' (' + ids.length + ' task)');
+    });
+    runAssign_(groups, 'Bagi per operator', 'Bagi per operator di staging ' + state.assignArea + ': ' + notes.join(', ') + '.' + deadlineNote());
+  });
+  renderHistoryPanel();
+}
+async function loadStagingTasks(area) {
+  try {
+    const response = await postForm('getStagingTasks', { stagingArea: area }, 45000);
+    if (state.assignArea !== area) return;
+    state.assignTasks = response.data || { stagingArea: area, tasks: [], truncated: false };
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    if (state.assignArea !== area) return;
+    state.assignTasks = null;
+    state.assignNotice = error.message || 'Task staging gagal dimuat.';
+  }
+  renderAssignPanel();
+}
+async function runAssign_(groups, mode, noticeText) {
+  if (state.assignBusy) return;
+  const payloadGroups = groups.filter((group) => group.ids.length).map((group) => ({ runnerName: group.name, runnerOpsId: group.opsId, ids: group.ids }));
+  if (!payloadGroups.length) { state.assignNotice = 'Centang minimal satu task.'; renderAssignPanel(); return; }
+  state.assignBusy = true;
+  state.assignNotice = '';
+  renderAssignPanel();
+  try {
+    await postForm('assignTasks', { stagingArea: state.assignArea, deadline: state.assignDeadline || '', mode: mode, groups: payloadGroups }, 60000);
+    state.assignBusy = false;
+    state.assignNotice = noticeText;
+    toast('Tugas dibagikan ke runner.');
+    state.assignTasks = null;
+    await loadData({ manual: true, keepNotice: true });
+    if (state.assignArea) await loadStagingTasks(state.assignArea);
+    else renderAssignPanel();
+  } catch (error) {
+    state.assignBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.assignNotice = error.message || 'Tugas gagal disimpan.';
+    toast('Tugas belum tersimpan.');
+    renderAssignPanel();
+  }
+}
+function renderHistoryPanel() {
+  const panel = $('#historyPanel');
+  const isPic = Boolean(state.session && state.session.role === 'pic');
+  panel.classList.toggle('hidden', !isPic);
+  if (!isPic) return;
+  const logs = state.history || [];
+  $('#historyList').innerHTML = logs.length ? logs.map((entry) =>
+    '<div class="pick-row"><div><span class="pick-name">' + escapeHtml(entry.runner) + '</span><span class="pick-badge">' + formatNumber(entry.count) + ' task · ' + escapeHtml(entry.mode || '') + '</span>' +
+    '<div class="pick-meta">' + escapeHtml(entry.time || '') + ' · staging ' + escapeHtml(entry.area || '') + ' · oleh ' + escapeHtml(entry.by || '') + (entry.deadline ? ' · batas ' + escapeHtml(entry.deadline) : '') + '</div></div>' +
+    '<div class="pick-tags">' + (entry.ids || []).map((id) => '<span class="pick-badge">' + escapeHtml(id) + '</span>').join('') + '</div></div>').join('')
+    : '<div class="pick-meta">Belum ada tugas yang dibagikan. Riwayat muncul setelah PIC membagikan task.</div>';
+}
+
+function copyStagingLink() {
+  let link = window.location.origin + window.location.pathname;
+  if (state.stagingFilter) link += '?staging=' + encodeURIComponent(state.stagingFilter);
+  const done = () => toast(state.stagingFilter ? 'Tautan area ' + state.stagingFilter + ' disalin.' : 'Tautan halaman disalin.');
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(link).then(done, () => fallbackCopy(link, done));
+      return;
+    }
+  } catch (error) {}
+  fallbackCopy(link, done);
+}
+function fallbackCopy(text, done) {
+  try {
+    const area = document.createElement('textarea');
+    area.value = text;
+    area.setAttribute('readonly', '');
+    area.style.position = 'fixed';
+    area.style.opacity = '0';
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand('copy');
+    area.remove();
+    done();
+  } catch (error) {
+    toast('Tautan tidak dapat disalin otomatis: ' + text);
+  }
+}
+function openShiftSummary() {
+  const data = state.data || {};
+  const options = Array.isArray(data.stagingOptions)
+    ? data.stagingOptions.filter((opt) => opt && typeof opt.done === 'number' && typeof opt.open === 'number')
+    : [];
+  if (!options.length) { toast('Ringkasan shift belum didukung backend.'); return; }
+  let totalDone = 0;
+  let totalOpen = 0;
+  options.forEach((opt) => { totalDone += opt.done || 0; totalOpen += opt.open || 0; });
+  $('#shiftModalSummary').textContent = formatNumber(totalDone) + ' task selesai · ' + formatNumber(totalOpen) + ' task masih terbuka di ' + formatNumber(options.length) + ' staging area.' + (data.lastImport && data.lastImport.importedAt ? ' Data impor: ' + data.lastImport.importedAt + ' WIB.' : '');
+  const sorted = options.slice().sort((a, b) => ((b.open || 0) - (a.open || 0)) || String(a.name).localeCompare(String(b.name), 'id'));
+  $('#shiftModalList').innerHTML = sorted.map((opt) => {
+    const checkers = Array.isArray(opt.checkers) ? opt.checkers : [];
+    const checkerText = checkers.length
+      ? checkers.map((item) => escapeHtml(item.name) + ' (' + formatNumber(item.count) + ')').join(', ')
+      : 'Belum ada yang dicentang';
+    return '<div class="shift-area"><div class="shift-area-head"><strong>' + escapeHtml(opt.name) + '</strong><span>' + formatNumber(opt.done || 0) + ' selesai · ' + formatNumber(opt.open || 0) + ' terbuka</span></div><div class="shift-checkers">Pengecek: ' + checkerText + '</div></div>';
+  }).join('');
+  $('#shiftModal').classList.add('show');
+  $('#shiftModalClose').focus();
+}
+function closeShiftModal() { $('#shiftModal').classList.remove('show'); }
+function toggleNewAlert() {
+  state.newAlert = !state.newAlert;
+  saveNewAlert();
+  const button = $('#newAlertToggle');
+  if (button) {
+    button.classList.toggle('is-on', state.newAlert);
+    button.setAttribute('aria-pressed', state.newAlert ? 'true' : 'false');
+    button.textContent = 'Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif');
+  }
+  toast(state.newAlert ? 'Alert task baru aktif. Suara berbunyi untuk Binded ≥ ' + NEW_ALERT_MIN_BINDED + '.' : 'Alert task baru nonaktif.');
+}
+function syncCheckedByButton() {
+  const button = $('#checkedByMeBtn');
+  if (!button) return;
+  button.classList.toggle('is-on', state.checkedByMe);
+  button.setAttribute('aria-pressed', state.checkedByMe ? 'true' : 'false');
+  button.textContent = state.checkedByMe ? 'Dicentang oleh saya: ' + (getCheckerName() || 'saya') : 'Dicentang oleh saya';
+}
+function onCheckedByMeToggle() {
+  if (!state.checkedByMe && !getCheckerName()) {
+    const input = $('#checkerName');
+    if (input) input.focus();
+    showNotice('Isi nama pengecek terlebih dahulu untuk memfilter "Dicentang oleh saya".', 'error');
+    toast('Isi nama pengecek terlebih dahulu.');
+    return;
+  }
+  state.checkedByMe = !state.checkedByMe;
+  if (state.checkedByMe) {
+    state.checklistFilter = 'done';
+    document.querySelectorAll('[data-checklist-filter]').forEach((el) => el.classList.toggle('active', el.dataset.checklistFilter === 'done'));
+  }
+  syncCheckedByButton();
+  state.page = 1;
+  state.queryRevision += 1;
+  loadData();
+}
+$('#areaLoadToggle').addEventListener('click', () => setAreaLoadOpen(!state.areaLoadOpen));
+$('#runnerFormToggle').addEventListener('click', () => { if (state.runnerFormOpen) closeRunnerForm_(); else openRunnerForm_(null); });
+$('#runnerCancelBtn').addEventListener('click', closeRunnerForm_);
+$('#runnerManageForm').addEventListener('submit', saveRunner_);
+$('#pickSearch').addEventListener('input', (event) => {
+  state.assignSearch = event.target.value;
+  state.assignPickPage = 1;
+  renderAssignPanel();
+});
+$('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
+$('#refreshBtn').addEventListener('click', () => loadData({ manual: true }));
+$('#csvFile').addEventListener('change', (event) => importSelectedFile(event.target.files && event.target.files[0]));
+$('#search').addEventListener('input', (event) => { state.search = event.target.value; state.queryRevision += 1; scheduleSearch(); });
+$('#statusFilter').addEventListener('change', (event) => { state.status = event.target.value; state.page = 1; state.queryRevision += 1; loadData(); });
+$('#stagingFilter').addEventListener('change', (event) => setStagingFilterValue(event.target.value));
+$('#bindedMode').addEventListener('change', onBindedModeChange);
+$('#applyBindedRange').addEventListener('click', () => applyManualBindedRange());
+$('#applyBindedBucket').addEventListener('click', applyBindedBucket);
+$('#bindedBucketStart').addEventListener('input', () => {
+  const step = Number(state.bindedMode) || 10;
+  const value = Number($('#bindedBucketStart').value || 0);
+  $('#bindedBucketExample').textContent = 'Rentang: ' + value + '–' + (value + step - 1);
+  state.bindedUiDirty = true;
+});
+$('#bindedMin').addEventListener('input', () => { state.bindedUiDirty = true; });
+$('#bindedMax').addEventListener('input', () => { state.bindedUiDirty = true; });
+document.querySelectorAll('[data-binded-min]').forEach((button) => button.addEventListener('click', bindedQuickRange));
+$('#resetBindedFilter').addEventListener('click', () => applyBindedToken('all', 'all'));
+document.querySelectorAll('[data-checklist-filter]').forEach((button) => button.addEventListener('click', () => {
+  let changed = false;
+  if (state.checkedByMe) {
+    state.checkedByMe = false;
+    syncCheckedByButton();
+    changed = true;
+  }
+  const target = button.dataset.checklistFilter;
+  if (state.checklistFilter === target && !changed) return;
+  state.checklistFilter = target;
+  state.page = 1;
+  state.queryRevision += 1;
+  document.querySelectorAll('[data-checklist-filter]').forEach((element) => element.classList.toggle('active', element === button));
+  loadData();
+}));
+document.querySelectorAll('.filter-btn').forEach((button) => button.addEventListener('click', () => {
+  state.activeCategory = button.dataset.cat;
+  state.page = 1;
+  state.queryRevision += 1;
+  document.querySelectorAll('.filter-btn').forEach((element) => element.classList.toggle('active', element === button));
+  loadData();
+}));
+$('#bindedToggle').addEventListener('click', () => setBindedPanelOpen(!state.bindedPanelOpen));
+$('#checkerName').value = getCheckerName();
+$('#checkerName').addEventListener('input', (event) => {
+  setCheckerName(event.target.value);
+  if (state.checkedByMe) syncCheckedByButton();
+});
+$('#checkerName').addEventListener('blur', (event) => {
+  const before = getCheckerName();
+  event.target.value = setCheckerName(event.target.value);
+  syncCheckedByButton();
+  if (state.checkedByMe && getCheckerName() !== before) {
+    state.page = 1;
+    state.queryRevision += 1;
+    loadData();
+  }
+});
+setCheckerName($('#checkerName').value);
+$('#checkedByMeBtn').addEventListener('click', onCheckedByMeToggle);
+$('#shiftModalClose').addEventListener('click', closeShiftModal);
+$('#shiftModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeShiftModal(); });
+$('#importCancel').addEventListener('click', () => closeImportModal(false));
+$('#importConfirm').addEventListener('click', () => closeImportModal(true));
+$('#importModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeImportModal(false); });
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  if ($('#importModal').classList.contains('show')) closeImportModal(false);
+  if ($('#shiftModal').classList.contains('show')) closeShiftModal();
+});
+function goToPage(value) {
+  if (!state.data) return;
+  const pageCount = Math.max(1, Number(state.data.pageCount || 1));
+  const target = Math.min(pageCount, Math.max(1, Math.trunc(Number(value) || 1)));
+  const current = Number(state.data.page || 1);
+  if (target === current) { $('#pageInput').value = String(current); return; }
+  state.page = target;
+  state.queryRevision += 1;
+  loadData();
+}
+$('#prevPage').addEventListener('click', () => { if (state.data && state.data.page > 1) goToPage(state.data.page - 1); });
+$('#nextPage').addEventListener('click', () => { if (state.data && state.data.page < state.data.pageCount) goToPage(state.data.page + 1); });
+$('#pageInput').addEventListener('change', (event) => goToPage(event.target.value));
+$('#pageInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); goToPage(event.target.value); } });
+
+function showLoginTab(tab) {
+  const isRunner = tab !== 'pic';
+  $('#tabRunner').classList.toggle('active', isRunner);
+  $('#tabPic').classList.toggle('active', !isRunner);
+  $('#tabRunner').setAttribute('aria-selected', String(isRunner));
+  $('#tabPic').setAttribute('aria-selected', String(!isRunner));
+  $('#runnerForm').classList.toggle('hidden', !isRunner);
+  $('#picForm').classList.toggle('hidden', isRunner);
+  $('#loginError').classList.remove('show');
+  $('#loginError').textContent = '';
+}
+function loginError(message) {
+  const box = $('#loginError');
+  box.textContent = message;
+  box.classList.add('show');
+}
+function showLoginScreen(message) {
+  $('#appScreen').classList.add('hidden');
+  $('#loginScreen').classList.remove('hidden');
+  if (message) loginError(message); else { $('#loginError').classList.remove('show'); $('#loginError').textContent = ''; }
+  const subtitle = document.querySelector('.title-row .subtitle');
+  if (subtitle) subtitle.textContent = 'Pantau Checklist Runner.';
+  renderSessionArea();
+  renderHeroTabs_();
+}
+function enterApp(session) {
+  state.session = session;
+  saveSession(session);
+  state.page = 1;
+  state.queryRevision += 1;
+  state.runnerTab = 'area';
+  state.letter = '';
+  state.assignArea = '';
+  state.assignTasks = null;
+  state.assignNotice = '';
+  state.assignDeadline = '';
+  state.assignBusy = false;
+  state.assignPickChecked = {};
+  state.pickRunnerOpsId = '';
+  state.pickNotice = '';
+  state.pickNoticeIsError = false;
+  state.pickBusy = false;
+  state.checkedByMe = false;
+  syncCheckedByButton();
+  if (session.role === 'runner') {
+    state.checkerName = session.name;
+    state.stagingFilter = '';
+    state.search = '';
+    $('#search').value = '';
+    state.checklistFilter = 'open';
+    document.querySelectorAll('[data-checklist-filter]').forEach((el) => el.classList.toggle('active', el.dataset.checklistFilter === 'open'));
+    $('#checkerField').classList.add('hidden');
+  } else {
+    state.stagingFilter = getSavedStagingFilter();
+    $('#checkerField').classList.remove('hidden');
+  }
+  initHeroForRole_(session.role);
+  $('#loginScreen').classList.add('hidden');
+  $('#appScreen').classList.remove('hidden');
+  renderSessionArea();
+  loadData({ manual: true });
+}
+function handleAuthLost(message) {
+  clearSavedSession();
+  state.session = null;
+  state.data = null;
+  state.petugas = [];
+  state.history = [];
+  state.assignTasks = null;
+  state.assignNotice = '';
+  state.assignArea = '';
+  state.assignPickChecked = {};
+  state.pickNotice = '';
+  state.pickBusy = false;
+  state.runnerTab = 'area';
+  state.checkedByMe = false;
+  state.checkerName = undefined;
+  state.stagingFilter = getSavedStagingFilter();
+  $('#checkerField').classList.remove('hidden');
+  setConnection('error', 'Perlu login');
+  showLoginScreen(message || 'Sesi berakhir. Silakan masuk lagi.');
+}
+function logout() {
+  clearSavedSession();
+  state.session = null;
+  state.data = null;
+  state.petugas = [];
+  state.history = [];
+  state.assignTasks = null;
+  state.assignNotice = '';
+  state.assignArea = '';
+  state.assignPickChecked = {};
+  state.pickNotice = '';
+  state.pickBusy = false;
+  state.runnerTab = 'area';
+  state.checkedByMe = false;
+  state.checkerName = undefined;
+  try { state.checkerName = localStorage.getItem(CHECKER_NAME_KEY) || ''; } catch (error) { state.checkerName = ''; }
+  state.stagingFilter = getSavedStagingFilter();
+  $('#checkerField').classList.remove('hidden');
+  $('#search').value = '';
+  showLoginScreen('');
+  window.scrollTo(0, 0);
+}
+$('#tabRunner').addEventListener('click', () => showLoginTab('runner'));
+$('#tabPic').addEventListener('click', () => showLoginTab('pic'));
+async function submitRunnerLogin(event) {
+  event.preventDefault();
+  const opsId = $('#opsId').value.trim().toUpperCase();
+  const name = $('#runnerName').value.trim();
+  if (!opsId || !name) { loginError('Isi OPS ID dan nama terlebih dahulu.'); return; }
+  const button = $('#runnerForm button[type="submit"]');
+  button.disabled = true;
+  try {
+    if (!state.connected) await bootstrap();
+    const response = await postForm('loginRunner', { opsId: opsId, name: name }, 45000);
+    const data = response.data || {};
+    if (!data.token || !data.user) throw new Error('Login runner gagal. Coba lagi.');
+    $('#picPassword').value = '';
+    enterApp({ token: data.token, role: 'runner', opsId: data.user.opsId || opsId, name: data.user.name || name, area: data.user.area || '' });
+  } catch (error) {
+    loginError(error.message || 'Login runner gagal.');
+  } finally {
+    button.disabled = false;
+  }
+}
+async function submitPicLogin(event) {
+  event.preventDefault();
+  const password = $('#picPassword').value;
+  if (!password) { loginError('Isi password PIC terlebih dahulu.'); return; }
+  const button = $('#picForm button[type="submit"]');
+  button.disabled = true;
+  try {
+    if (!state.connected) await bootstrap();
+    const response = await postForm('loginPic', { password: password }, 45000);
+    const data = response.data || {};
+    if (!data.token) throw new Error('Login PIC gagal. Coba lagi.');
+    $('#picPassword').value = '';
+    enterApp({ token: data.token, role: 'pic', opsId: '', name: (data.user && data.user.name) || 'PIC Shift', area: '' });
+  } catch (error) {
+    loginError(error.message || 'Login PIC gagal.');
+  } finally {
+    button.disabled = false;
+  }
+}
+$('#runnerForm').addEventListener('submit', submitRunnerLogin);
+$('#picForm').addEventListener('submit', submitPicLogin);
+
+if (configuredBackend()) {
+  $('#openBackend').href = APP_CONFIG.backendUrl;
+  $('#openBackend').classList.remove('hidden');
+  setConnection('', 'Menghubungkan…');
+  startAutoRefresh();
+  bootstrap().then(() => {
+    const saved = readSavedSession();
+    if (!saved) { showLoginScreen(''); return undefined; }
+    state.session = saved;
+    if (saved.role === 'runner') {
+      state.checkerName = saved.name;
+      state.stagingFilter = '';
+      $('#checkerField').classList.toggle('hidden', saved.role === 'runner');
+    } else {
+      state.stagingFilter = getSavedStagingFilter();
+      $('#checkerField').classList.remove('hidden');
+    }
+    initHeroForRole_(saved.role);
+    $('#loginScreen').classList.add('hidden');
+    $('#appScreen').classList.remove('hidden');
+    renderSessionArea();
+    return loadData();
+  }).catch((error) => {
+    setConnection('error', 'Perlu login');
+    showLoginScreen(error.message + ' Jika diminta login, buka "Buka login backend" lalu muat ulang halaman.');
+  });
+} else {
+  setConnection('error', 'Backend belum disetel');
+  showLoginScreen('URL backend belum diisi pada konfigurasi frontend.');
+}
+</script>
+</body>
+</html>
