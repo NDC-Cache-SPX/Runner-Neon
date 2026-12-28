@@ -4,6 +4,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { connectionConfig } from '../lib/db.js';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(here, '..');
@@ -15,11 +16,7 @@ if (!process.env.DATABASE_URL) {
 
 const schemaPath = path.join(root, 'db', 'schema.sql');
 const sql = await fs.readFile(schemaPath, 'utf8');
-const useSsl = !/[?&]sslmode=disable\b/.test(process.env.DATABASE_URL);
-const client = new pg.Client({
-  connectionString: process.env.DATABASE_URL,
-  ssl: useSsl ? { rejectUnauthorized: false } : false
-});
+const client = new pg.Client(connectionConfig(process.env.DATABASE_URL));
 
 try {
   await client.connect();

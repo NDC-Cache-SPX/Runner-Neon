@@ -14,6 +14,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
+import { connectionConfig } from '../lib/db.js';
 import { ORDER_HEADERS } from '../lib/config.js';
 import { parseCsv } from '../lib/csv.js';
 import { booleanValue, formatNowWib, normalizeWibTimestampText, numberValue } from '../lib/time.js';
@@ -220,10 +221,8 @@ async function insertMany(client, table, columns, rows, chunkSize = 200) {
 }
 
 async function applyData(data) {
-  const connectionString = process.env.DATABASE_URL;
-  if (!connectionString) throw new Error('DATABASE_URL belum diatur.');
-  const useSsl = !/[?&]sslmode=disable\b/.test(connectionString);
-  const client = new pg.Client({ connectionString, ssl: useSsl ? { rejectUnauthorized: false } : false });
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL belum diatur.');
+  const client = new pg.Client(connectionConfig(process.env.DATABASE_URL));
   await client.connect();
   try {
     await client.query('begin');

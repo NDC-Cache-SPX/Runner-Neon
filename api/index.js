@@ -1,4 +1,5 @@
 import { handleAction } from '../lib/app.js';
+import { issueCsrfToken } from '../lib/auth.js';
 import { CONFIG } from '../lib/config.js';
 
 function applyCors(req, res) {
@@ -59,6 +60,12 @@ export default async function handler(req, res) {
     const result = await handleAction(action, payload, { csrfToken, sessionToken });
     res.status(200).json(result);
   } catch (error) {
-    res.status(200).json({ ok: false, error: (error && error.message) || 'Permintaan gagal diproses.' });
+    let nextToken = '';
+    try { nextToken = issueCsrfToken(); } catch (tokenError) { nextToken = ''; }
+    res.status(200).json({
+      ok: false,
+      error: (error && error.message) || 'Permintaan gagal diproses.',
+      csrfToken: nextToken
+    });
   }
 }
