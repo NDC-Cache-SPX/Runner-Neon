@@ -147,7 +147,8 @@ Aturan bisnis yang wajib disalin dari `Code.gs`:
 
 - `db/schema.sql`: tabel `orders`, `checklist`, `import_log`, `petugas`, `assignments`, `history`, `sessions` + index.
 - `lib/`: `app.js` (dispatcher aksi), `actions.js` (semua aksi), `dashboard.js` (getDashboard, port dari `getDashboardData_`), `store.js`, `auth.js` (sesi di tabel `sessions`, CSRF HMAC), `csv.js`, `categories.js`, `time.js`, `db.js`, `config.js`.
-- `api/index.js`: Vercel Function `POST /api` (body `{action, payload, csrfToken, sessionToken}`); `GET /api?action=bootstrap` juga didukung.
+- `api/index.js`: handler `POST /api` (body `{action, payload, csrfToken, sessionToken}`); `GET /api?action=bootstrap` juga didukung. Bisa dipakai sebagai Vercel Function atau dibungkus server Node biasa.
+- `server.js`: server HTTP Node standar (`node:http`) tanpa Vercel. Meneruskan semua path ke handler `api/index.js`; port dari `PORT` (default 3000).
 - `scripts/apply-schema.mjs`: menjalankan `db/schema.sql`.
 - `scripts/migrate-from-sheets.mjs`: impor CSV per tab spreadsheet ke Postgres (mengganti semua isi tabel).
 - `.env.example`: daftar environment variable.
@@ -161,9 +162,38 @@ Kontrak aksi sama dengan `Code.gs`: `bootstrap`, `loginRunner`, `loginPic`, `get
 3. Terapkan skema: `DATABASE_URL=... npm run db:schema`.
 4. Ekspor 7 tab spreadsheet ke CSV (`File → Download → Comma-separated values`) dengan nama: `CacheOrders.csv`, `ManualOrders.csv`, `Checklist.csv`, `ImportLog.csv`, `Petugas.csv`, `Penugasan.csv`, `RiwayatTugas.csv` di folder `sheets-export/`.
 5. Uji tanpa database: `npm run db:migrate:check`; lalu terapkan: `DATABASE_URL=... npm run db:migrate`.
-6. Deploy folder `api/` + `lib/` ke hosting API pilihan Anda (kode berbentuk Vercel Function: default export `handler(req, res)`). Frontend tetap di GitHub Pages.
+6. Jalankan API di hosting pilihan Anda. Frontend tetap di GitHub Pages.
+   - **Hosting Node biasa** (Railway, Render, VPS, cPanel Node, dll.): unggah seluruh isi folder ini, set environment variable `DATABASE_URL`, `PIC_PASSWORD`, `SESSION_SECRET`, `ALLOWED_ORIGINS`, lalu jalankan `npm install --omit=dev` dan `npm start` (menjalankan `node server.js`). Hosting memberi port lewat `PORT`; server mendengar di `0.0.0.0`. URL API menjadi `https://domain-anda/api` atau `https://domain-anda/` (semua path dilayani).
+   - **Lokal**: isi `.env` (salin dari `.env.example`), lalu `npm run start:env`.
+   - **Vercel Functions**: deploy folder ini; `api/index.js` sudah berbentuk `handler(req, res)`.
 7. Setelah URL API tersedia, isi `APP_CONFIG.backendUrl` di `index.html` dengan URL HTTPS penuh (mis. `https://api-anda.example/api`). Frontend GitHub Pages tidak memakai jalur relatif `/api`. Pastikan `https://ndc-cache-spx.github.io` ada di `ALLOWED_ORIGINS`.
 8. Cadangan: ubah `APP_CONFIG.backendMode` menjadi `'gas'` untuk kembali memakai backend Apps Script lama.
+
+### Menguji API di server Node lokal
+
+1. Isi `.env` di folder ini: `DATABASE_URL`, `PIC_PASSWORD`, `SESSION_SECRET`, `ALLOWED_ORIGINS`.
+2. Jalankan `npm run start:env` (atau `PORT=8080 node --env-file=.env server.js`). Server mencetak `API Runner Checklist berjalan di http://0.0.0.0:3000/api`.
+3. Uji dari terminal lain:
+
+   ```bash
+   # 1) bootstrap: ambil csrfToken
+   curl -s "http://localhost:3000/api?action=bootstrap"
+
+   # 2) login PIC (ganti PASSWORD_PIC dengan isi PIC_PASSWORD; pakai csrfToken dari langkah 1)
+   curl -s -X POST http://localhost:3000/api \
+     -H 'Content-Type: application/json' \
+     -H 'Origin: http://localhost:3000' \
+     -d '{"action":"loginPic","payload":{"password":"PASSWORD_PIC"},"csrfToken":"<csrf>"}'
+
+   # 3) getDashboard (pakai token dari langkah 2 dan csrfToken baru dari balasannya)
+   curl -s -X POST http://localhost:3000/api \
+     -H 'Content-Type: application/json' \
+     -d '{"action":"getDashboard","payload":{"pageSize":5},"csrfToken":"<csrf>","sessionToken":"<token>"}'
+   ```
+
+4. Login dari halaman `index.html`: biarkan API di port 3000, jalankan server statis di port lain (mis. `python3 -m http.server 5500`), arahkan `APP_CONFIG.backendUrl` di salinan lokal `index.html` ke `http://localhost:3000/api`, lalu buka `http://localhost:5500`. Pastikan `http://localhost:5500` ada di `ALLOWED_ORIGINS` selama uji lokal.
+5. Jika diuji lewat `curl` tanpa header `Origin`, CORS tidak berpengaruh. Header `Origin` hanya perlu untuk panggilan dari browser.
+6. Sesi uji yang dibuat saat mencoba login bisa dihapus dengan `delete from sessions;` di Neon jika perlu.
 
 ### Catatan migrasi data
 
