@@ -319,7 +319,7 @@
 'use strict';
 const APP_CONFIG = Object.freeze({
   backendMode: 'neon', // 'neon' = Vercel Functions lewat fetch JSON; 'gas' = Apps Script lama lewat iframe.
-  backendUrl: '', // Isi URL API backend Neon (https penuh), mis. https://api-anda.example/api. Frontend tetap di GitHub Pages.
+  backendUrl: 'https://runner-neon-api-ndc-cache.vercel.app/api', // URL API backend Neon. Frontend tetap di GitHub Pages.
   gasBackendUrl: 'https://script.google.com/macros/s/AKfycby_KHKN4Kwvulh-3H1hghGzEILzq_Q3t6iR5se0DJYCo1N-Z2i5uK7BFhUt89iYA07n/exec', // Backend GAS lama (cadangan).
   pageSize: 100,
   maxUploadBytes: 2 * 1024 * 1024,
