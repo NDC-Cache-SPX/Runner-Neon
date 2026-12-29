@@ -1,0 +1,14 @@
+# Only api/, lib/, package.json and package-lock.json are needed for the Vercel Function.
+.git
+.vercel
+node_modules
+.env
+.env.*
+*.md
+index.html
+Code.gs
+appsscript.json
+server.js
+sheets-export
+scripts
+db

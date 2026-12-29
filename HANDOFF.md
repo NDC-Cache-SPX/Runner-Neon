@@ -165,9 +165,27 @@ Kontrak aksi sama dengan `Code.gs`: `bootstrap`, `loginRunner`, `loginPic`, `get
 6. Jalankan API di hosting pilihan Anda. Frontend tetap di GitHub Pages.
    - **Hosting Node biasa** (Railway, Render, VPS, cPanel Node, dll.): unggah seluruh isi folder ini, set environment variable `DATABASE_URL`, `PIC_PASSWORD`, `SESSION_SECRET`, `ALLOWED_ORIGINS`, lalu jalankan `npm install --omit=dev` dan `npm start` (menjalankan `node server.js`). Hosting memberi port lewat `PORT`; server mendengar di `0.0.0.0`. URL API menjadi `https://domain-anda/api` atau `https://domain-anda/` (semua path dilayani).
    - **Lokal**: isi `.env` (salin dari `.env.example`), lalu `npm run start:env`.
-   - **Vercel Functions**: deploy folder ini; `api/index.js` sudah berbentuk `handler(req, res)`.
+   - **Vercel Functions**: lihat bagian "Deploy API ke Vercel" di bawah; `api/index.js` sudah berbentuk `handler(req, res)`.
 7. Setelah URL API tersedia, isi `APP_CONFIG.backendUrl` di `index.html` dengan URL HTTPS penuh (mis. `https://api-anda.example/api`). Frontend GitHub Pages tidak memakai jalur relatif `/api`. Pastikan `https://ndc-cache-spx.github.io` ada di `ALLOWED_ORIGINS`.
 8. Cadangan: ubah `APP_CONFIG.backendMode` menjadi `'gas'` untuk kembali memakai backend Apps Script lama.
+
+### Deploy API ke Vercel (langsung dari source)
+
+- Project Vercel: `runner-neon-api`, team `ndc-cache` (pemilik akun sarifudin.suhri@spxexpress.com).
+- URL produksi: `https://runner-neon-api-ndc-cache.vercel.app/api` (alias `https://runner-neon-api.vercel.app/api`).
+- Deploy memakai source asli di folder ini: `api/index.js` dan `lib/*.js`. Tidak ada loader env atau kode terkompresi di environment variable.
+- `.vercelignore` membatasi file yang diunggah ke `api/`, `lib/`, `package.json`, dan `package-lock.json`. Jangan ganti dengan pola whitelist `*` + `!` karena Vercel tetap melewatkan isi folder `lib/`.
+- Environment variable project hanya empat: `DATABASE_URL`, `PIC_PASSWORD`, `SESSION_SECRET`, `ALLOWED_ORIGINS` (semua untuk Production dan Preview). Env `RN_API_1..8` sudah dihapus.
+- Token Vercel disimpan sebagai project secret `VERCEL_TOKEN` di Freebuff; jangan tulis token di file atau chat.
+- Langkah deploy dari folder `runner-neon/`:
+
+  ```bash
+  npx --yes vercel@latest link --yes --project runner-neon-api --scope ndc-cache --token "$VERCEL_TOKEN"
+  npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
+  ```
+
+- Setelah deploy, uji di URL produksi: `GET /api?action=bootstrap` harus `ok:true` dengan `csrfToken`, lalu `POST /api` dengan `action: "loginPic"` harus `ok:true` dan `role: "pic"`. Bila env var diubah, deploy ulang agar nilai baru dipakai.
+- Catatan: `vercel link` membuat `.env.local` (sudah diabaikan git). Jangan di-commit.
 
 ### Menguji API di server Node lokal
 
