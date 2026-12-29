@@ -56,11 +56,41 @@ create table if not exists assignments (
   ops_id text not null default '',
   runner_name text not null default '',
   deadline text not null default '',
+  priority text not null default 'Normal',
   assigned_by text not null default '',
   assigned_at text not null default ''
 );
 
+alter table assignments add column if not exists priority text not null default 'Normal';
+
 create index if not exists assignments_ops_id_upper_idx on assignments (upper(ops_id));
+
+-- Arah 1: task sebagai pekerjaan (status, prioritas, bukti, riwayat).
+create table if not exists work_items (
+  task_id text primary key,
+  status text not null default 'terbuka',
+  priority text not null default 'Normal',
+  pause_reason text not null default '',
+  fail_reason text not null default '',
+  evidence_note text not null default '',
+  evidence_photo text not null default '',
+  started_at text not null default '',
+  completed_at text not null default '',
+  updated_at text not null default '',
+  updated_by text not null default ''
+);
+
+create table if not exists work_history (
+  id bigserial primary key,
+  task_id text not null,
+  at text not null default '',
+  who text not null default '',
+  role text not null default '',
+  action text not null default '',
+  text text not null default ''
+);
+
+create index if not exists work_history_task_idx on work_history (task_id, id desc);
 
 create table if not exists history (
   id bigserial primary key,
@@ -82,3 +112,66 @@ create table if not exists sessions (
 );
 
 create index if not exists sessions_expires_at_idx on sessions (expires_at);
+
+-- ---------------------------------------------------------------------------
+-- Monitoring mandiri (tab monitoring COT 1 / COT 2)
+-- Blok 1 dikunci sekali. Blok 2 disimpan sebagai snapshot baru tiap ambil.
+-- Blok 3 (kontrol) ikut snapshot yang sama.
+-- ---------------------------------------------------------------------------
+
+create table if not exists cot_cutoff (
+  tab text not null,
+  task_id text not null,
+  total integer not null default 0,
+  binded integer not null default 0,
+  rts integer not null default 0,
+  staging_area text not null default '',
+  operator text not null default '',
+  create_time text not null default '',
+  complete_time text not null default '',
+  status text not null default '',
+  task_remark text not null default '',
+  captured_at text not null default '',
+  primary key (tab, task_id)
+);
+
+create table if not exists cot_snapshots (
+  id bigserial primary key,
+  tab text not null,
+  captured_at text not null,
+  block1_rows integer not null default 0,
+  block2_rows integer not null default 0,
+  block3_rows integer not null default 0
+);
+
+create index if not exists cot_snapshots_tab_time_idx on cot_snapshots (tab, captured_at);
+
+create table if not exists cot_snapshot_orders (
+  snapshot_id bigint not null references cot_snapshots (id) on delete cascade,
+  task_id text not null,
+  total integer not null default 0,
+  binded integer not null default 0,
+  rts integer not null default 0,
+  staging_area text not null default '',
+  operator text not null default '',
+  create_time text not null default '',
+  complete_time text not null default '',
+  status text not null default '',
+  task_remark text not null default '',
+  source_index integer not null default 0,
+  primary key (snapshot_id, task_id)
+);
+
+create table if not exists cot_snapshot_control (
+  snapshot_id bigint not null references cot_snapshots (id) on delete cascade,
+  task_id text not null,
+  total integer not null default 0,
+  binded_locked integer not null default 0,
+  binded_latest integer not null default 0,
+  binded_lowest integer not null default 0,
+  staging_locked text not null default '',
+  staging_latest text not null default '',
+  source_index integer not null default 0,
+  primary key (snapshot_id, task_id)
+);
+

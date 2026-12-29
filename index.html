@@ -64,6 +64,15 @@
     .assign-notice{margin-top:8px;font-size:12px;color:#087a48;font-weight:700}
     .pick-tags{display:flex;flex-wrap:wrap;gap:4px}.pick-tags .pick-badge{margin-left:0}
     #assignPanel,#historyPanel{margin-bottom:0}
+    /* Monitoring COT */
+    .cot-body{padding:0 18px 16px}.cot-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:2px 0 12px}
+    .cot-tab{border:1px solid var(--line);background:#fff;color:#4c6156;border-radius:10px;padding:8px 13px;font:700 12px inherit;cursor:pointer;white-space:nowrap}
+    .cot-tab:hover{border-color:#9ac9aa;background:#f6fbf8}.cot-tab.active{background:#274d8f;border-color:#274d8f;color:#fff}
+    .cot-stats{margin-bottom:12px}.cot-toolbar{padding:0 0 12px}.cot-table{min-width:980px}
+    .cot-diff{color:#946315;font-weight:800}.cot-latest{color:var(--green-dark);font-weight:780}
+    .cot-empty-cell{color:#8a958e}
+    #cotNotice{margin:0 0 10px}#cotTbody tr.cot-row-diff td{background:#fffdf5}
+    @media(max-width:760px){.cot-body{padding:0 12px 13px}.cot-tabs{gap:6px}.cot-tab{padding:7px 10px;font-size:11px}.cot-toolbar{padding:0 0 10px}#cotTableWrap{display:block;max-height:68vh;border-top:1px solid var(--line)}}
     /* Hero tabs: bagian utama jadi tab horizontal */
     .hero-tabs{display:flex;gap:7px;overflow-x:auto;padding:2px 2px 10px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
     .hero-tab{flex:0 0 auto;scroll-snap-align:start;border:1px solid var(--line);background:#fff;color:#4c6156;border-radius:11px;padding:9px 14px;font:700 12px inherit;cursor:pointer;white-space:nowrap}
@@ -112,6 +121,56 @@
       .login-wrap{padding:18px 12px}.login-card{padding:19px}
       .assign-body{padding:0 12px 13px}
     }
+    /* Arah 1: pekerjaan (status, prioritas, bukti, riwayat) */
+    .work-badge{display:inline-block;border-radius:20px;padding:3px 8px;font-size:10.5px;font-weight:760;white-space:nowrap;background:#eef2f0;color:#55675c;margin:0 3px 3px 0}
+    .work-badge.terbuka{background:#edf1f5;color:#3f5a70}.work-badge.dikerjakan{background:#e7f0fb;color:#1f5fa8}.work-badge.tertunda{background:#fdf2df;color:#8c5f12}.work-badge.selesai{background:#e6f6ed;color:#087a48}.work-badge.gagal{background:#fdeceb;color:#a92a20}
+    .work-badge.high{background:#fdeceb;color:#a92a20}.work-badge.late{background:#f6e7c8;color:#7a5208}
+    .work-detail{font-size:11px;color:#6b7a71;line-height:1.4;margin:2px 0 5px;max-width:260px;white-space:normal}
+    .work-actions{display:flex;gap:4px;flex-wrap:wrap}
+    .work-btn{border:1px solid var(--line);background:#fff;border-radius:7px;padding:5px 8px;font:700 11px inherit;cursor:pointer;white-space:nowrap;color:#52675c}
+    .work-btn:hover{border-color:#9ac9aa;background:#fafffb}.work-btn.primary{background:var(--green);border-color:var(--green);color:#fff}.work-btn.primary:hover{background:var(--green-dark)}
+    .work-btn.warn{border-color:#e8cf9f;color:#7d5610;background:#fff}.work-btn.warn:hover{background:#fdf7ec}.work-btn.danger{border-color:#ecc2be;color:#9a2b22;background:#fff}.work-btn.danger:hover{background:#fdf3f2}
+    .work-cell{white-space:normal;min-width:210px}
+    .m-work{margin:7px 0;padding-top:7px;border-top:1px dashed #d9e4dd}
+    .work-modal-field{display:grid;gap:5px;margin-bottom:11px}.work-modal-field label{font-size:12px;font-weight:700;color:#40574a}.work-modal-field select,.work-modal-field textarea{width:100%;border:1px solid #dfe7e2;border-radius:9px;padding:8px 10px;font:inherit;font-size:13px;color:var(--ink);background:#fff;outline:0}.work-modal-field select{height:40px;padding:0 10px}.work-modal-field textarea{min-height:68px;resize:vertical}
+    .work-photo-box{border:1px dashed #bcd3c5;border-radius:10px;background:#f6faf8;padding:10px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}.work-photo-preview{width:84px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #b3d5c2;background:#e6f2ea}
+    .work-photo-copy{font-size:12px;color:#4c6156;line-height:1.45;flex:1 1 160px}.work-photo-input{font-size:12px;max-width:100%}
+    .history-list{display:grid;gap:7px;max-height:52vh;overflow:auto;margin-top:8px}
+    .history-row{border:1px solid var(--line);border-radius:9px;padding:8px 10px;background:#fcfdfc;font-size:12px;line-height:1.45}
+    .history-row .h-time{color:#8a958e;font-weight:650;margin-right:6px}.history-row .h-who{font-weight:750;color:#35513f;margin-right:6px}.history-row .h-text{color:#4a5f52}
+    #workHistoryModal .modal{max-width:520px}
+    /* Arah 3: antrean staging */
+    .queue-body{padding:0 18px 16px}.queue-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:14px;align-items:start}.queue-col{display:grid;gap:14px;min-width:0}.queue-box{border:1px solid var(--line);border-radius:12px;padding:12px;background:#fcfdfc}.queue-box-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px}.queue-box-head strong{font-size:13px;font-weight:770;color:#2f4a3b}.queue-list{display:grid;gap:7px;max-height:330px;overflow:auto;padding-right:2px}.queue-row{display:flex;align-items:center;justify-content:space-between;gap:9px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;flex-wrap:wrap}.queue-row.active{border-color:#7d9fd8;background:#f5f9ff}.queue-main{display:flex;align-items:flex-start;gap:9px;min-width:0;flex:1 1 220px;cursor:pointer}.queue-main input{accent-color:#274d8f;width:16px;height:16px;margin:2px 0 0;flex:none}.queue-name{font-weight:760;font-size:12.5px;color:#2f4a3b}.queue-meta{font-size:11px;color:#6b7a71;line-height:1.45}.queue-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:3px}.queue-bulk{margin-top:10px;border:1px solid #d6e1f3;border-radius:11px;padding:10px 11px;background:#f7faff;display:grid;gap:8px}.queue-bulk-controls{display:flex;align-items:center;gap:7px;flex-wrap:wrap}.queue-bulk-controls select,.queue-bulk-controls input[type="time"]{height:32px;border:1px solid #dfe7e2;border-radius:8px;padding:0 8px;font:inherit;font-size:11px;background:#fff;color:var(--ink)}.queue-log{margin-top:10px;border:1px solid #cfeada;background:#f3fbf6;border-radius:10px;padding:9px 11px;font-size:12px;color:#1f5b3d;line-height:1.5}.queue-log ul{margin:5px 0 0;padding-left:18px}.queue-esc{display:grid;gap:7px;max-height:360px;overflow:auto}.queue-esc-row{border:1px solid #f1dcb4;background:#fffaf1;border-radius:10px;padding:9px 10px}.queue-esc-row.danger{border-color:#f2c9c5;background:#fdf5f4}.queue-esc-top{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}.queue-esc-id{font-weight:790;color:#0b6e44;font-size:12.5px}.queue-esc-meta{font-size:11px;color:#6b5a2c;line-height:1.45;margin-top:3px}.queue-esc-row.danger .queue-esc-meta{color:#8a251c}.queue-runners{display:grid;gap:8px;max-height:420px;overflow:auto}.queue-runner{border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fff}.queue-runner-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}.queue-runner-name{font-weight:760;font-size:12.5px;color:#2f4a3b}.queue-runner-load{font-size:12px;font-weight:760;color:#274d8f}.queue-runner-sub{font-size:11px;color:#7a8980;margin:2px 0 5px;line-height:1.4}.queue-bar{height:7px;border-radius:99px;background:#e8eef7;overflow:hidden}.queue-bar>span{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#274d8f,#6f96d8)}.queue-empty{font-size:11.5px;color:#7a8980;border:1px dashed #cfdcd4;border-radius:9px;padding:10px 11px;background:#f9fbfa}
+    @media(max-width:860px){.queue-grid{grid-template-columns:1fr}}
+    @media(max-width:760px){.queue-body{padding:0 12px 13px}.queue-list{max-height:280px}.queue-esc,.queue-runners{max-height:320px}}
+    /* Arah 4: dashboard keputusan */
+    .decide-body{padding:0 18px 16px;display:grid;gap:14px}
+    .decide-stats{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:0}
+    .decide-stats .stat{min-height:76px;padding:11px 13px;box-shadow:none}.decide-stats .stat-value{font-size:21px}
+    .decide-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+    .decide-insights{display:grid;gap:7px;max-height:260px;overflow:auto;padding-right:2px}
+    .decide-insight{display:flex;gap:8px;align-items:flex-start;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;line-height:1.45;background:#fcfdfc;color:#40574a}
+    .decide-insight .decide-dot{flex:none;width:8px;height:8px;border-radius:50%;margin-top:5px;background:#54b880}
+    .decide-insight.warn{border-color:#f1dcb4;background:#fffaf1}.decide-insight.warn .decide-dot{background:#e0a222}
+    .decide-insight.danger{border-color:#f2c9c5;background:#fdf5f4}.decide-insight.danger .decide-dot{background:#d34436}
+    .decide-trend{display:flex;align-items:flex-end;gap:8px;height:150px;padding:4px 2px 0}
+    .decide-trend-col{flex:1 1 0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;min-width:0}
+    .decide-trend-count{font-size:11px;font-weight:760;color:#35513f}
+    .decide-trend-bar{width:100%;max-width:38px;border-radius:6px 6px 0 0;background:#7d9fd8}
+    .decide-trend-bar.today{background:#0a9d5d}
+    .decide-trend-label{font-size:10.5px;color:#6b7a71;white-space:nowrap}
+    .decide-areas,.decide-runners-list{display:grid;gap:7px;max-height:360px;overflow:auto;padding-right:2px}
+    .decide-area-row{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;text-align:left;border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:#fff;cursor:pointer;font:inherit;color:inherit;flex-wrap:wrap}
+    .decide-area-row:hover{border-color:#9ac9aa;background:#fafffb}
+    .decide-area-main{min-width:0;flex:1 1 200px}
+    .decide-area-name{font-weight:760;font-size:12.5px;color:#2f4a3b}
+    .decide-area-meta{font-size:11px;color:#6b7a71;line-height:1.45}
+    .decide-area-side{display:flex;align-items:center;gap:8px;flex:none}
+    .decide-bar{height:6px;border-radius:6px;background:#eef2f0;overflow:hidden;width:110px}
+    .decide-bar span{display:block;height:100%;border-radius:6px;background:#54b880}
+    .decide-area-pct{font-size:12px;font-weight:760;color:#2f4a3b;min-width:38px;text-align:right}
+    @media(max-width:1000px){.decide-stats{grid-template-columns:repeat(3,minmax(0,1fr))}.decide-grid{grid-template-columns:1fr}}
+    @media(max-width:760px){.decide-body{padding:0 12px 13px}.decide-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.decide-trend{height:120px;gap:4px}.decide-bar{width:80px}}
   </style>
 </head>
 <body>
@@ -201,6 +260,79 @@
     </div>
   </section>
   </section>
+  <section class="hero-panel" data-hero="queue">
+  <section class="card" id="queuePanel" aria-label="Antrean staging">
+    <div class="card-head">
+      <div class="card-heading">
+        <h2 class="card-title">Antrean staging</h2>
+        <div class="card-sub">Pilih staging lalu bagi otomatis ke runner yang cocok (area dan keahlian operator) dengan beban Binded paling ringan. Task yang lewat batas atau belum mulai muncul di Eskalasi.</div>
+      </div>
+    </div>
+    <div class="queue-body">
+      <div class="queue-grid">
+        <div class="queue-col">
+          <div class="queue-box">
+            <div class="queue-box-head"><strong>Staging dengan task antre</strong><span class="pick-meta" id="queueSummary">Memuat…</span></div>
+            <div class="queue-list" id="queueList"></div>
+            <div class="queue-bulk">
+              <div class="pick-meta" id="queueBulkInfo">Belum ada staging dipilih.</div>
+              <div class="queue-bulk-controls">
+                <button type="button" class="staging-toggle" id="queueCheckAll">Centang semua</button>
+                <button type="button" class="staging-toggle" id="queueCheckNone">Kosongkan</button>
+                <label class="pick-meta">Batas waktu <input type="time" id="queueDeadline" aria-label="Batas waktu"></label>
+                <label class="pick-meta">Prioritas <select id="queuePriority" aria-label="Prioritas"><option value="Normal">Normal</option><option value="Tinggi">Tinggi</option></select></label>
+                <button type="button" class="assign-btn" id="queueAutoAssign">Bagi otomatis</button>
+              </div>
+            </div>
+            <div id="queueLog"></div>
+            <div class="assign-notice hidden" id="queueNotice"></div>
+          </div>
+          <div class="queue-box">
+            <div class="queue-box-head"><strong>Eskalasi</strong><span class="pick-meta" id="queueEscMeta"></span></div>
+            <div class="queue-esc" id="queueEscalation"></div>
+          </div>
+        </div>
+        <div class="queue-col">
+          <div class="queue-box">
+            <div class="queue-box-head"><strong>Beban runner</strong><span class="pick-meta">Binded task terbuka yang ditugaskan.</span></div>
+            <div class="queue-runners" id="queueRunners"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  </section>
+  <section class="hero-panel" data-hero="decide">
+  <section class="card" id="decidePanel" aria-label="Dashboard keputusan">
+    <div class="card-head">
+      <div class="card-heading">
+        <h2 class="card-title" id="decideTitle">Dashboard keputusan</h2>
+        <div class="card-sub" id="decideSub">Progres per area, waktu rata-rata selesai, task telat, tren 7 hari, dan hal yang perlu perhatian.</div>
+      </div>
+    </div>
+    <div class="decide-body">
+      <div class="stats decide-stats" id="decideStats" aria-label="Angka penting"></div>
+      <div class="decide-grid">
+        <div class="queue-box">
+          <div class="queue-box-head"><strong>Perlu perhatian</strong><span class="pick-meta" id="decideInsightMeta"></span></div>
+          <div class="decide-insights" id="decideInsights"></div>
+        </div>
+        <div class="queue-box">
+          <div class="queue-box-head"><strong id="decideTrendTitle">Selesai per hari</strong><span class="pick-meta">7 hari terakhir · WIB</span></div>
+          <div class="decide-trend" id="decideTrend"></div>
+        </div>
+      </div>
+      <div class="queue-box hidden" id="decideAreaBox">
+        <div class="queue-box-head"><strong>Progres per area</strong><span class="pick-meta" id="decideAreaMeta"></span></div>
+        <div class="decide-areas" id="decideAreas"></div>
+      </div>
+      <div class="queue-box hidden" id="decideRunnerBox">
+        <div class="queue-box-head"><strong>Beban dan hasil runner</strong><span class="pick-meta" id="decideRunnerMeta"></span></div>
+        <div class="decide-runners-list" id="decideRunners"></div>
+      </div>
+    </div>
+  </section>
+  </section>
   <section class="hero-panel" data-hero="list">
   <section class="card">
     <div class="card-head">
@@ -221,6 +353,15 @@
       <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" placeholder="Cari task, operator, atau staging area…" aria-label="Cari task, operator, staging area"></label>
       <select id="statusFilter" aria-label="Filter status"><option value="">Semua status</option></select>
       <select id="stagingFilter" class="staging-select hidden" aria-label="Filter staging area" title="Fokus ke satu staging area"></select>
+      <select id="workFilter" class="hidden" aria-label="Filter status pekerjaan">
+        <option value="all">Semua status kerja</option>
+        <option value="terbuka">Terbuka</option>
+        <option value="dikerjakan">Dikerjakan</option>
+        <option value="tertunda">Tertunda</option>
+        <option value="selesai">Selesai</option>
+        <option value="gagal">Gagal</option>
+        <option value="late">Lewat batas</option>
+      </select>
       <span class="sort-pill" title="Urutan tabel selalu dari Binded Qty terbesar ke terkecil"><span class="sort-arrow">↓</span> Urutan: Binded terbesar dulu</span>
       <button class="secondary binded-toggle" id="bindedToggle" type="button" aria-expanded="false" aria-controls="bindedFilterPanel">Filter Binded Qty: <span class="bind-state" id="bindedToggleState">Semua</span></button>
       <div class="checklist-filter-wrap" id="checklistFilterWrap">
@@ -273,12 +414,51 @@
     </div>
     <div class="staging-bar hidden" id="stagingBar" aria-label="Fokus staging area"></div>
     <div class="table-scroll" id="tableWrap">
-      <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th><th>Ditugaskan ke</th><th>Batas waktu</th></tr></thead><tbody id="tbody"></tbody></table>
+      <table><thead><tr><th>Cache Order Task</th><th style="text-align:center">Checklist</th><th>Total Qty</th><th class="binded-head">Binded Qty ↓</th><th>RTS Qty</th><th>Staging Area</th><th>Operator</th><th>Create Time</th><th>Complete Time</th><th>Status</th><th>Task Remark</th><th>Ditugaskan ke</th><th>Batas waktu</th><th>Status kerja</th></tr></thead><tbody id="tbody"></tbody></table>
     </div>
     <div class="mobile-list" id="mobileList"></div>
     <div id="emptyState" class="empty hidden"><strong id="emptyTitle">Belum ada data CSV</strong><span id="emptyCopy">Unggah CSV melalui tombol di bagian atas.</span></div>
     <div id="loading" class="loading">Menghubungkan ke backend…</div>
     <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Checklist tersimpan di spreadsheet terpisah dari data CSV; penggantian CSV tidak mereset centang. Nama/email pengecek dicatat di kolom Diperiksa Oleh.</span></div><div class="pager"><button type="button" id="prevPage" aria-label="Halaman sebelumnya">‹</button><span class="pager-jump">Halaman <input id="pageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="Nomor halaman" value="1"> / <span id="pageCount">0</span></span><button type="button" id="nextPage" aria-label="Halaman berikutnya">›</button></div></div>
+  </section>
+  </section>
+  <section class="hero-panel" data-hero="cot">
+  <section class="card" id="cotPanel" aria-label="Monitoring COT">
+    <div class="card-head">
+      <div class="card-heading">
+        <h2 class="card-title">Monitoring COT</h2>
+        <div class="card-sub" id="cotMeta">Memuat snapshot Monitoring mandiri…</div>
+      </div>
+      <div class="card-actions">
+        <button class="secondary refresh-btn" id="cotRefreshBtn" type="button" aria-label="Muat ulang data Monitoring COT"><span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh COT</span></button>
+      </div>
+    </div>
+    <div id="cotNotice" class="notice" role="status"></div>
+    <div class="cot-body">
+      <div class="cot-tabs" id="cotTabs" role="tablist" aria-label="Pilih tab Monitoring COT"></div>
+      <div class="stats cot-stats" aria-label="Ringkasan Monitoring COT">
+        <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Task blok 1</div><div class="stat-value" id="cotStatTotal">—</div><div class="stat-sub" id="cotStatTotalSub">daftar kerja terkunci</div></div>
+        <div class="stat"><div class="stat-label"><i class="dot" style="background:#79b6d6"></i>Binded terkunci</div><div class="stat-value" id="cotStatLocked">—</div><div class="stat-sub">total binded saat cutoff</div></div>
+        <div class="stat"><div class="stat-label"><i class="dot" style="background:#f0b429"></i>Binded terbaru</div><div class="stat-value" id="cotStatLatest">—</div><div class="stat-sub" id="cotStatLatestSub">total binded terbaru dari PIC</div></div>
+        <div class="stat"><div class="stat-label"><i class="dot" style="background:#b42318"></i>Selisih binded</div><div class="stat-value" id="cotStatDiff">—</div><div class="stat-sub" id="cotStatDiffSub">task dengan binded terbaru beda dari terkunci</div></div>
+      </div>
+      <div class="toolbar cot-toolbar">
+        <label class="search"><span aria-hidden="true">⌕</span><input id="cotSearch" type="search" placeholder="Cari task, staging, operator, atau status…" aria-label="Cari data Monitoring COT"></label>
+        <select id="cotMode" aria-label="Filter Monitoring COT">
+          <option value="all">Semua task</option>
+          <option value="active">Binded terbaru &gt; 0</option>
+          <option value="binded_diff">Binded terbaru beda dari terkunci</option>
+          <option value="staging_diff">Staging berubah</option>
+        </select>
+        <span class="toolbar-count" id="cotCount">0 task</span>
+      </div>
+      <div class="table-scroll" id="cotTableWrap">
+        <table class="cot-table"><thead><tr><th>Cache Order Task</th><th>Total Qty</th><th>Binded terkunci</th><th>Binded terbaru</th><th>Binded terendah</th><th>Staging terkunci</th><th>Staging terbaru</th><th>Operator</th><th>Status</th></tr></thead><tbody id="cotTbody"></tbody></table>
+      </div>
+      <div id="cotEmpty" class="empty hidden"><strong id="cotEmptyTitle">Belum ada snapshot COT</strong><span id="cotEmptyCopy">Jalankan npm run cot:sync untuk mengambil data dari sheet Monitoring mandiri.</span></div>
+      <div id="cotLoading" class="loading hidden">Memuat data Monitoring COT…</div>
+      <div class="table-foot"><div class="foot-note"><span class="foot-icon">●</span><span>Blok 1 dikunci sekali. Tiap sinkronisasi menambah snapshot blok 2 dan blok 3; snapshot lama tidak ditimpa.</span></div><div class="pager"><button type="button" id="cotPrevPage" aria-label="Halaman sebelumnya">‹</button><span class="pager-jump">Halaman <input id="cotPageInput" type="number" min="1" step="1" inputmode="numeric" aria-label="Nomor halaman COT" value="1"> / <span id="cotPageCount">0</span></span><button type="button" id="cotNextPage" aria-label="Halaman berikutnya">›</button></div></div>
+    </div>
   </section>
   </section>
   <section class="hero-panel" data-hero="history">
@@ -314,6 +494,26 @@
     <div class="modal-actions"><button class="secondary" id="shiftModalClose" type="button">Tutup</button></div>
   </div>
 </div>
+<div class="modal-backdrop" id="workModal" role="dialog" aria-modal="true" aria-labelledby="workModalTitle">
+  <div class="modal">
+    <h3 id="workModalTitle"></h3>
+    <p id="workModalSub"></p>
+    <div id="workModalBody"></div>
+    <div id="workModalError" class="form-error" role="alert"></div>
+    <div class="modal-actions">
+      <button class="secondary" id="workModalCancel" type="button">Batal</button>
+      <button class="primary" id="workModalSubmit" type="button">Simpan</button>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="workHistoryModal" role="dialog" aria-modal="true" aria-labelledby="workHistoryTitle">
+  <div class="modal">
+    <h3 id="workHistoryTitle">Riwayat pekerjaan</h3>
+    <p id="workHistorySub"></p>
+    <div class="history-list" id="workHistoryList"></div>
+    <div class="modal-actions"><button class="secondary" id="workHistoryClose" type="button">Tutup</button></div>
+  </div>
+</div>
 <iframe id="backendFrame" name="backendTransport" title="Koneksi backend Cache Order Task" class="hidden" aria-hidden="true"></iframe>
 <script>
 'use strict';
@@ -325,11 +525,21 @@ const APP_CONFIG = Object.freeze({
   maxUploadBytes: 2 * 1024 * 1024,
   autoRefreshMs: 60 * 1000
 });
+const WORK_LABELS = { terbuka: 'Terbuka', dikerjakan: 'Dikerjakan', tertunda: 'Tertunda', selesai: 'Selesai', gagal: 'Gagal' };
+const WORK_ACTIVE = ['terbuka', 'dikerjakan', 'tertunda'];
+const PAUSE_REASONS = ['Stok belum ada', 'Operator belum siap', 'Lokasi penuh', 'Menunggu petugas lain'];
+const FAIL_REASONS = ['Barang tidak ditemukan', 'Data tidak cocok', 'Rak rusak', 'Lainnya'];
+const WORK_PHOTO_MAX_BYTES = 90 * 1024;
 const state = {
   connected: false,
   csrfToken: '',
   activeCategory: 'all',
   checklistFilter: 'open',
+  workFilter: 'all',
+  workModal: null,
+  workModalBusy: false,
+  workHistoryTask: '',
+  workHistoryLoading: false,
   bindedFilter: 'all',
   bindedMode: 'all',
   bindedUiDirty: false,
@@ -368,6 +578,7 @@ const state = {
   assignTasks: null,
   assignNotice: '',
   assignDeadline: '',
+  assignPriority: 'Normal',
   assignBusy: false,
   assignSearch: '',
   assignPickPage: 1,
@@ -382,7 +593,22 @@ const state = {
   runnerEditId: '',
   runnerNotice: '',
   runnerNoticeIsError: false,
-  runnerBusy: false
+  runnerBusy: false,
+  cotTab: '',
+  cotMode: 'all',
+  cotSearch: '',
+  cotPage: 1,
+  cotData: null,
+  cotLoading: false,
+  cotRequestSeq: 0,
+  cotDebounceTimer: null,
+  queueChecked: {},
+  queueLog: [],
+  queueBusy: false,
+  queueNotice: '',
+  queueNoticeIsError: false,
+  queueDeadline: '',
+  queuePriority: 'Normal'
 };
 const $ = (selector) => document.querySelector(selector);
 const frame = $('#backendFrame');
@@ -810,6 +1036,65 @@ function checkedBox(item, compact) {
     (item.checklistChecked ? 'checked ' : '') + (disabled ? 'disabled ' : '') +
     'aria-label="Checklist ' + escapeHtml(item.id) + '">' + suffix + by + '</label>';
 }
+/* ---------- Arah 1: pekerjaan (status, prioritas, bukti, riwayat) ---------- */
+function nowWibHhmm_() {
+  try {
+    const parts = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const pick = (type) => { const part = parts.find((item) => item.type === type); return part ? part.value : ''; };
+    return pick('hour') + ':' + pick('minute');
+  } catch (error) {
+    const now = new Date();
+    return String(now.getHours()).padStart(2, '0') + ':' + String(now.getMinutes()).padStart(2, '0');
+  }
+}
+function workStatusOf_(item) {
+  const status = String(item && item.workStatus || 'terbuka').toLowerCase();
+  return WORK_LABELS[status] ? status : 'terbuka';
+}
+function isWorkLate_(item) {
+  if (WORK_ACTIVE.indexOf(workStatusOf_(item)) < 0) return false;
+  const deadline = String(item && item.deadline || '').trim();
+  return Boolean(deadline && deadline < nowWibHhmm_());
+}
+function workActionsFor_(item) {
+  const status = workStatusOf_(item);
+  const role = state.session && state.session.role;
+  if (role === 'runner') {
+    const assignedOpsId = String(item.assignedOpsId || '').trim().toUpperCase();
+    const myOpsId = String(state.session.opsId || '').trim().toUpperCase();
+    if (!assignedOpsId || assignedOpsId !== myOpsId) return [];
+    if (status === 'terbuka') return [['start', 'Mulai kerja', 'primary'], ['pause', 'Tunda', 'warn'], ['fail', 'Gagal', 'danger']];
+    if (status === 'dikerjakan') return [['done', 'Selesaikan', 'primary'], ['pause', 'Tunda', 'warn'], ['fail', 'Gagal', 'danger']];
+    if (status === 'tertunda') return [['resume', 'Lanjutkan', 'primary'], ['fail', 'Gagal', 'danger']];
+    return [];
+  }
+  if (role === 'pic' && ['selesai', 'gagal', 'tertunda'].indexOf(status) >= 0) return [['reopen', 'Buka ulang', 'warn']];
+  return [];
+}
+function workCellHtml(item) {
+  const status = workStatusOf_(item);
+  const late = isWorkLate_(item);
+  let detail = '';
+  if (status === 'tertunda' && item.workPauseReason) detail = 'Tertunda: ' + item.workPauseReason;
+  else if (status === 'gagal' && item.workFailReason) detail = 'Gagal: ' + item.workFailReason + (item.workEvidenceNote ? ' · ' + item.workEvidenceNote : '');
+  else if (status === 'selesai') {
+    const parts = [];
+    if (item.workHasPhoto) parts.push('foto ✓');
+    if (item.workEvidenceNote) parts.push(item.workEvidenceNote);
+    if (parts.length) detail = 'Bukti: ' + parts.join(' · ');
+  }
+  const actions = workActionsFor_(item).map((act) =>
+    '<button type="button" class="work-btn ' + act[2] + '" data-work-action="' + act[0] + '" data-work-id="' + escapeHtml(item.id) + '">' + act[1] + '</button>'
+  ).join('');
+  return '<div>' +
+    '<span class="work-badge ' + status + '">' + WORK_LABELS[status] + '</span>' +
+    (String(item.priority || '').toLowerCase() === 'tinggi' ? '<span class="work-badge high">Prioritas tinggi</span>' : '') +
+    (late ? '<span class="work-badge late">Lewat batas</span>' : '') +
+    '</div>' +
+    (detail ? '<div class="work-detail">' + escapeHtml(detail) + '</div>' : '') +
+    '<div class="work-actions">' + actions +
+    '<button type="button" class="work-btn" data-work-history="' + escapeHtml(item.id) + '">Riwayat</button></div>';
+}
 function renderRows(data) {
   const items = Array.isArray(data.items) ? data.items : [];
   const tbody = $('#tbody');
@@ -827,7 +1112,8 @@ function renderRows(data) {
     '<td>' + statusHtml(item.status) + '</td>' +
     '<td>' + categoriesHtml(item.categories) + (item.remark ? '<span> ' + escapeHtml(item.remark) + '</span>' : '') + '</td>' +
     '<td>' + (item.assignedTo ? escapeHtml(item.assignedTo) + '<span class="pick-badge">dari PIC</span>' : '—') + '</td>' +
-    '<td>' + (item.deadline && item.assignedTo ? '<span class="pick-badge">' + escapeHtml(item.deadline) + '</span>' : '—') + '</td></tr>').join('');
+    '<td>' + (item.deadline && item.assignedTo ? '<span class="pick-badge">' + escapeHtml(item.deadline) + '</span>' : '—') + '</td>' +
+    '<td class="work-cell">' + workCellHtml(item) + '</td></tr>').join('');
 
   mobile.innerHTML = items.map((item) => '<article class="mobile-card' + (state.highlightIds && state.highlightIds.has(item.id) ? ' new' : '') + '">' +
     '<div class="m-head"><div class="m-id">' + escapeHtml(item.id) + '</div><div class="m-status">' + statusHtml(item.status) + '</div></div>' +
@@ -840,6 +1126,7 @@ function renderRows(data) {
     '<div class="m-person">Operator: ' + escapeHtml(item.operator || '—') + '</div>' +
     '<div class="m-person">Ditugaskan ke: ' + escapeHtml(item.assignedTo || '—') + (item.deadline ? ' · batas ' + escapeHtml(item.deadline) : '') + '</div>' +
     '<div class="m-time"><span>Complete Time</span><strong>' + escapeHtml(item.completeTime || '—') + '</strong></div>' +
+    '<div class="m-work">' + workCellHtml(item) + '</div>' +
     '<div class="m-foot"><span class="m-remark">Task Remark: ' + escapeHtml(item.remark || '—') + '</span>' + checkedBox(item, true) + '</div></article>').join('');
 
   document.querySelectorAll('[data-check]').forEach((checkbox) => {
@@ -998,6 +1285,125 @@ function bindedQuickRange(event) {
   applyManualBindedRange(button.dataset.bindedMin, button.dataset.bindedMax);
 }
 
+/* ---------- Arah 4: dashboard keputusan ---------- */
+function formatDuration_(minutes) {
+  const value = Math.max(0, Math.round(Number(minutes) || 0));
+  if (value < 60) return value + ' mnt';
+  const hours = Math.floor(value / 60);
+  const rest = value % 60;
+  return rest ? hours + ' j ' + rest + ' mnt' : hours + ' j';
+}
+function wibToday_() {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit'
+  }).formatToParts(new Date());
+  const pick = (type) => { const part = parts.find((item) => item.type === type); return part ? part.value : ''; };
+  return pick('year') + '-' + pick('month') + '-' + pick('day');
+}
+function renderDecisionPanel_(data) {
+  const report = data && data.report;
+  const statsEl = $('#decideStats');
+  if (!statsEl) return;
+  const session = state.session || {};
+  const isRunner = session.role === 'runner';
+  $('#decideTitle').textContent = isRunner ? 'Progres saya' : 'Dashboard keputusan';
+  $('#decideSub').textContent = isRunner
+    ? 'Ringkasan tugas dari PIC untuk Anda saja.'
+    : 'Untuk PIC: progres per area, waktu rata-rata selesai, task telat, tren 7 hari, dan tanda yang perlu tindakan.';
+  $('#decideTrendTitle').textContent = isRunner ? 'Tugas Anda selesai per hari' : 'Selesai per hari';
+  if (!report) {
+    statsEl.innerHTML = '<div class="queue-empty">Data dashboard belum tersedia. Muat ulang halaman.</div>';
+    $('#decideInsights').innerHTML = '';
+    $('#decideTrend').innerHTML = '';
+    $('#decideAreaBox').classList.add('hidden');
+    $('#decideRunnerBox').classList.add('hidden');
+    return;
+  }
+  const summary = report.summary || {};
+  const insights = Array.isArray(report.insights) ? report.insights : [];
+  const daily = Array.isArray(report.daily) ? report.daily : [];
+  const areas = Array.isArray(report.areas) ? report.areas : [];
+  const runners = Array.isArray(report.runners) ? report.runners : [];
+  const tiles = isRunner ? [
+    ['Tugas saya aktif', formatNumber(summary.active || 0), formatNumber(summary.terbuka || 0) + ' belum mulai · ' + formatNumber(summary.agingCount || 0) + ' menginap > 2 jam', '#79b6d6'],
+    ['Lewat batas', formatNumber(summary.late || 0), 'tugas Anda yang sudah lewat batas waktu', '#d34436'],
+    ['Selesai hari ini', formatNumber(summary.doneToday || 0), formatNumber(summary.done || 0) + ' selesai total', '#54b880'],
+    ['Rata-rata selesai', summary.avgSample ? formatDuration_(summary.avgMinutes) : '—', summary.avgSample ? 'dari ' + formatNumber(summary.avgSample) + ' tugas selesai' : 'belum ada contoh waktu selesai', '#e0a222']
+  ] : [
+    ['Progres selesai', formatNumber(summary.done || 0), formatNumber(summary.progressPct || 0) + '% dari ' + formatNumber(summary.total || 0) + ' task', '#54b880'],
+    ['Sedang aktif', formatNumber(summary.active || 0), formatNumber(summary.terbuka || 0) + ' terbuka · ' + formatNumber(summary.dikerjakan || 0) + ' dikerjakan · ' + formatNumber(summary.tertunda || 0) + ' tertunda', '#79b6d6'],
+    ['Lewat batas', formatNumber(summary.late || 0), formatNumber(summary.agingCount || 0) + ' task menginap > 2 jam', '#d34436'],
+    ['Selesai hari ini', formatNumber(summary.doneToday || 0), formatNumber(summary.failed || 0) + ' task gagal', '#0a9d5d'],
+    ['Rata-rata selesai', summary.avgSample ? formatDuration_(summary.avgMinutes) : '—', summary.avgSample ? 'dari ' + formatNumber(summary.avgSample) + ' task selesai' : 'belum ada contoh waktu selesai', '#e0a222']
+  ];
+  statsEl.innerHTML = tiles.map((tile) =>
+    '<div class="stat"><div class="stat-label"><i class="dot" style="background:' + tile[3] + '"></i>' + escapeHtml(tile[0]) + '</div>' +
+    '<div class="stat-value">' + escapeHtml(tile[1]) + '</div><div class="stat-sub">' + escapeHtml(tile[2]) + '</div></div>').join('');
+
+  const issueCount = insights.filter((item) => item.kind !== 'ok').length;
+  $('#decideInsightMeta').textContent = issueCount ? formatNumber(issueCount) + ' perlu tindakan' : 'Aman';
+  $('#decideInsights').innerHTML = insights.length ? insights.map((item) =>
+    '<div class="decide-insight ' + escapeHtml(item.level || 'info') + '"><span class="decide-dot"></span><span>' + escapeHtml(item.text || '') + '</span></div>').join('')
+    : '<div class="queue-empty">Belum ada tanda.</div>';
+
+  const maxDone = Math.max(1, ...daily.map((day) => Number(day.done || 0)));
+  const today = wibToday_();
+  $('#decideTrend').innerHTML = daily.length ? daily.map((day) => {
+    const count = Number(day.done || 0);
+    const height = Math.max(3, Math.round((count / maxDone) * 92));
+    return '<div class="decide-trend-col"><span class="decide-trend-count">' + formatNumber(count) + '</span>' +
+      '<span class="decide-trend-bar' + (day.date === today ? ' today' : '') + '" style="height:' + height + 'px"></span>' +
+      '<span class="decide-trend-label">' + escapeHtml(day.label || '') + '</span></div>';
+  }).join('') : '<div class="queue-empty">Belum ada data harian.</div>';
+
+  if (!isRunner) {
+    $('#decideAreaBox').classList.remove('hidden');
+    const activeAreas = areas.filter((area) => area.active > 0).length;
+    $('#decideAreaMeta').textContent = areas.length
+      ? formatNumber(areas.length) + ' area · ' + formatNumber(activeAreas) + ' masih aktif'
+      : '';
+    $('#decideAreas').innerHTML = areas.length ? areas.map((area) => {
+      const parts = [formatNumber(area.active || 0) + ' aktif', formatNumber(area.done || 0) + ' selesai'];
+      if (area.late) parts.push(formatNumber(area.late) + ' lewat batas');
+      if (area.unassigned) parts.push(formatNumber(area.unassigned) + ' belum ditugaskan');
+      if (area.avgSample) parts.push('rata-rata ' + formatDuration_(area.avgMinutes));
+      return '<button type="button" class="decide-area-row" data-decide-area="' + escapeHtml(area.name) + '">' +
+        '<span class="decide-area-main"><span class="decide-area-name">' + escapeHtml(area.name) + '</span>' +
+        '<div class="decide-area-meta">' + escapeHtml(parts.join(' · ')) + '</div></span>' +
+        '<span class="decide-area-side"><span class="decide-bar"><span style="width:' + Math.max(0, Math.min(100, Number(area.progressPct || 0))) + '%"></span></span>' +
+        '<span class="decide-area-pct">' + formatNumber(area.progressPct || 0) + '%</span></span></button>';
+    }).join('') : '<div class="queue-empty">Belum ada area.</div>';
+    $('#decideAreas').querySelectorAll('[data-decide-area]').forEach((button) => button.addEventListener('click', () => {
+      setHeroTab_('list');
+      const name = button.dataset.decideArea || '';
+      if (name && name !== '—') setStagingFilterValue(name);
+    }));
+
+    $('#decideRunnerBox').classList.remove('hidden');
+    const overloaded = runners.filter((runner) => runner.overloaded).length;
+    $('#decideRunnerMeta').textContent = runners.length
+      ? formatNumber(runners.length) + ' runner' + (overloaded ? ' · ' + formatNumber(overloaded) + ' kelebihan beban' : '')
+      : '';
+    const maxLoad = Math.max(1, ...runners.map((runner) => Number(runner.load || 0)));
+    $('#decideRunners').innerHTML = runners.length ? runners.map((runner) => {
+      const pct = Math.min(100, Math.round((Number(runner.load || 0) / maxLoad) * 100));
+      const parts = [formatNumber(runner.done || 0) + ' selesai'];
+      if (runner.late) parts.push(formatNumber(runner.late) + ' lewat batas');
+      if (runner.failed) parts.push(formatNumber(runner.failed) + ' gagal');
+      if (runner.avgSample) parts.push('rata-rata ' + formatDuration_(runner.avgMinutes));
+      return '<div class="queue-runner"><div class="queue-runner-top"><span class="queue-runner-name">' + escapeHtml(runner.name) +
+        ' <span class="pick-badge">Area ' + escapeHtml(runner.area || '—') + '</span>' +
+        (runner.overloaded ? ' <span class="work-badge high">Kelebihan beban</span>' : '') + '</span>' +
+        '<span class="queue-runner-load">' + formatNumber(runner.load || 0) + ' binded · ' + formatNumber(runner.openCount || 0) + ' task</span></div>' +
+        '<div class="queue-runner-sub">OPS ' + escapeHtml(runner.opsId) + ' · ' + escapeHtml(parts.join(' · ')) + '</div>' +
+        '<div class="queue-bar"><span style="width:' + pct + '%"></span></div></div>';
+    }).join('') : '<div class="queue-empty">Belum ada runner di tab Petugas.</div>';
+  } else {
+    $('#decideAreaBox').classList.add('hidden');
+    $('#decideRunnerBox').classList.add('hidden');
+  }
+}
+
 function renderDashboard(data) {
   state.data = data;
   const session = state.session || { role: 'runner', area: '', name: '' };
@@ -1021,6 +1427,15 @@ function renderDashboard(data) {
   const hasStagingFilter = Boolean(stagingOptions);
   const hasStagingMeta = hasStagingFilter && stagingOptions.some((opt) => opt && typeof opt.open === 'number' && typeof opt.done === 'number');
   $('#stagingFilter').classList.toggle('hidden', !hasStagingFilter || isRunner);
+  const workSelect = $('#workFilter');
+  const hasWorkFilter = typeof data.workFilter === 'string';
+  workSelect.classList.toggle('hidden', !hasWorkFilter);
+  if (hasWorkFilter) {
+    state.workFilter = data.workFilter;
+    workSelect.value = data.workFilter;
+  } else {
+    state.workFilter = 'all';
+  }
   if (hasStagingFilter) {
     state.stagingFilter = typeof data.stagingFilter === 'string' && data.stagingFilter !== 'all' ? data.stagingFilter : '';
     const stagingSelect = $('#stagingFilter');
@@ -1134,7 +1549,9 @@ function renderDashboard(data) {
     $('#historyPanel').classList.add('hidden');
   } else {
     renderAssignPanel();
+    renderQueuePanel_();
   }
+  renderDecisionPanel_(data);
   return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter, stagingFilter: hasStagingFilter, stagingMeta: hasStagingMeta, checkedByFilter: hasCheckedByFilter };
 }
 function setLoading(value) {
@@ -1188,6 +1605,7 @@ function dashboardRequestPayload_() {
     status: state.status,
     category: state.activeCategory,
     checklistFilter: state.checklistFilter,
+    workFilter: state.workFilter || 'all',
     bindedFilter: state.bindedFilter,
     stagingFilter: isRunnerScope ? '' : state.stagingFilter,
     checkedBy: state.checkedByMe ? getCheckerName() : '',
@@ -1558,17 +1976,171 @@ function renderStagingProgress(options, selected) {
   $('#progressBar').style.width = pct + '%';
   $('#progressSub').textContent = formatNumber(opt.open || 0) + ' task terbuka · Binded terbuka ' + formatNumber(opt.openBinded || 0);
 }
+/* ---------- Monitoring COT (PIC) ---------- */
+function resetCotState_() {
+  state.cotTab = '';
+  state.cotMode = 'all';
+  state.cotSearch = '';
+  state.cotPage = 1;
+  state.cotData = null;
+  state.cotLoading = false;
+  state.cotRequestSeq += 1;
+  clearTimeout(state.cotDebounceTimer);
+  const search = $('#cotSearch');
+  if (search) search.value = '';
+  const mode = $('#cotMode');
+  if (mode) mode.value = 'all';
+  const tbody = $('#cotTbody');
+  if (tbody) tbody.innerHTML = '';
+  const notice = $('#cotNotice');
+  if (notice) { notice.classList.remove('show', 'error'); notice.textContent = ''; }
+}
+function cotTabLabel_(tab) {
+  return String(tab || '').replace(/^monitoring\s+/i, '') || 'COT';
+}
+function renderCot_(data) {
+  state.cotData = data;
+  const tabs = Array.isArray(data.tabs) ? data.tabs : [];
+  const snapshot = data.snapshot || null;
+  const summary = snapshot && snapshot.summary ? snapshot.summary : {};
+  const notice = $('#cotNotice');
+  const tabsEl = $('#cotTabs');
+  tabsEl.innerHTML = tabs.map((item) =>
+    '<button type="button" role="tab" class="cot-tab' + (item.tab === data.selectedTab ? ' active' : '') + '" aria-selected="' + (item.tab === data.selectedTab ? 'true' : 'false') + '" data-cot-tab="' + escapeHtml(item.tab) + '">' + escapeHtml(cotTabLabel_(item.tab)) + '</button>').join('');
+  tabsEl.querySelectorAll('[data-cot-tab]').forEach((button) => button.addEventListener('click', () => {
+    if (button.dataset.cotTab === data.selectedTab) return;
+    state.cotTab = button.dataset.cotTab;
+    state.cotPage = 1;
+    loadCot();
+  }));
+  const meta = $('#cotMeta');
+  if (!snapshot) {
+    meta.textContent = 'Belum ada snapshot Monitoring COT di database.';
+    $('#cotStatTotal').textContent = '0';
+    $('#cotStatLocked').textContent = '0';
+    $('#cotStatLatest').textContent = '0';
+    $('#cotStatDiff').textContent = '0';
+    $('#cotStatLatestSub').textContent = 'total binded terbaru dari PIC';
+    $('#cotStatDiffSub').textContent = 'task dengan binded terbaru beda dari terkunci';
+    $('#cotCount').textContent = '0 task';
+    $('#cotTbody').innerHTML = '';
+    $('#cotTableWrap').classList.add('hidden');
+    $('#cotEmpty').classList.remove('hidden');
+    $('#cotEmptyTitle').textContent = 'Belum ada snapshot COT';
+    $('#cotEmptyCopy').textContent = 'Jalankan npm run cot:sync untuk mengambil data dari sheet Monitoring mandiri.';
+    $('#cotPageCount').textContent = '0';
+    $('#cotPrevPage').disabled = true;
+    $('#cotNextPage').disabled = true;
+    return;
+  }
+  meta.textContent = 'Snapshot #' + snapshot.id + ' · diambil ' + snapshot.capturedAt + ' WIB · blok 1 ' + formatNumber(snapshot.block1Rows) + ' · blok 2 ' + formatNumber(snapshot.block2Rows) + ' · blok 3 ' + formatNumber(snapshot.block3Rows) + ' task';
+  $('#cotStatTotal').textContent = formatNumber(snapshot.block1Rows);
+  $('#cotStatTotalSub').textContent = 'dikunci pada ' + snapshot.capturedAt + ' WIB';
+  $('#cotStatLocked').textContent = formatNumber(summary.bindedLockedSum || 0);
+  $('#cotStatLatest').textContent = formatNumber(summary.bindedLatestSum || 0);
+  $('#cotStatLatestSub').textContent = (summary.activeRows || 0) + ' task dengan binded terbaru > 0';
+  $('#cotStatDiff').textContent = formatNumber(summary.bindedDiffRows || 0);
+  $('#cotStatDiffSub').textContent = 'task beda binded · ' + formatNumber(summary.stagingDiffRows || 0) + ' staging berubah';
+  const search = $('#cotSearch');
+  if (document.activeElement !== search) search.value = data.search || '';
+  const mode = $('#cotMode');
+  if (document.activeElement !== mode) mode.value = data.mode || 'all';
+  const items = Array.isArray(data.items) ? data.items : [];
+  const filteredRows = Number(data.filteredRows || 0);
+  const pageNow = Number(data.page || 1);
+  const pageSizeNow = Number(data.pageSize || 50);
+  const pageCountNow = Math.max(1, Number(data.pageCount || 1));
+  const firstRow = filteredRows ? (pageNow - 1) * pageSizeNow + 1 : 0;
+  const lastRow = Math.min(filteredRows, pageNow * pageSizeNow);
+  $('#cotCount').textContent = filteredRows ? 'Menampilkan ' + formatNumber(firstRow) + '–' + formatNumber(lastRow) + ' dari ' + formatNumber(filteredRows) + ' task' : '0 task';
+  $('#cotTbody').innerHTML = items.map((item) => {
+    const bindedDiff = item.bindedLatest !== item.bindedLocked;
+    const stagingDiff = item.stagingLatest !== item.stagingLocked;
+    const latestStaging = item.stagingLatest || item.stagingLocked;
+    return '<tr' + (bindedDiff ? ' class="cot-row-diff"' : '') + '>' +
+      '<td class="id-cell">' + escapeHtml(item.taskId) + '</td>' +
+      '<td class="num">' + formatNumber(item.total) + '</td>' +
+      '<td class="num">' + formatNumber(item.bindedLocked) + '</td>' +
+      '<td class="' + (bindedDiff ? 'cot-diff' : 'binded-num') + '">' + formatNumber(item.bindedLatest) + '</td>' +
+      '<td class="num">' + formatNumber(item.bindedLowest) + '</td>' +
+      '<td>' + (item.stagingLocked ? escapeHtml(item.stagingLocked) : '<span class="cot-empty-cell">—</span>') + '</td>' +
+      '<td class="' + (stagingDiff ? 'cot-diff' : '') + '">' + (latestStaging ? escapeHtml(latestStaging) : '<span class="cot-empty-cell">—</span>') + '</td>' +
+      '<td class="operator">' + (item.operator ? escapeHtml(item.operator) : '<span class="cot-empty-cell">—</span>') + '</td>' +
+      '<td>' + (item.status ? escapeHtml(item.status) : '<span class="cot-empty-cell">—</span>') + '</td>' +
+      '</tr>';
+  }).join('');
+  const pageInput = $('#cotPageInput');
+  pageInput.max = String(pageCountNow);
+  if (document.activeElement !== pageInput) pageInput.value = String(pageNow);
+  $('#cotPageCount').textContent = formatNumber(pageCountNow);
+  $('#cotPrevPage').disabled = pageNow <= 1;
+  $('#cotNextPage').disabled = pageNow >= pageCountNow;
+  const empty = items.length === 0;
+  $('#cotTableWrap').classList.toggle('hidden', empty);
+  $('#cotEmpty').classList.toggle('hidden', !empty);
+  if (empty) {
+    $('#cotEmptyTitle').textContent = filteredRows ? 'Tidak ada task yang cocok' : 'Snapshot COT masih kosong';
+    $('#cotEmptyCopy').textContent = filteredRows ? 'Ubah kata kunci atau filter untuk melihat task lain.' : 'Jalankan npm run cot:sync untuk mengambil data dari sheet Monitoring mandiri.';
+  }
+  notice.classList.remove('show', 'error');
+  notice.textContent = '';
+}
+async function loadCot() {
+  if (!state.session || state.session.role !== 'pic') return;
+  const seq = ++state.cotRequestSeq;
+  const button = $('#cotRefreshBtn');
+  const loading = $('#cotLoading');
+  state.cotLoading = true;
+  if (button) { button.disabled = true; button.classList.add('is-refreshing'); }
+  loading.classList.remove('hidden');
+  if (!state.cotData) $('#cotMeta').textContent = 'Memuat snapshot Monitoring mandiri…';
+  try {
+    const result = await postForm('getCot', {
+      tab: state.cotTab,
+      mode: state.cotMode,
+      search: state.cotSearch,
+      page: state.cotPage,
+      pageSize: 50
+    }, 45000);
+    if (seq !== state.cotRequestSeq) return;
+    const data = result.data || {};
+    state.cotTab = data.selectedTab || state.cotTab || '';
+    state.cotMode = data.mode || state.cotMode;
+    state.cotPage = Number(data.page || 1);
+    renderCot_(data);
+  } catch (error) {
+    if (seq !== state.cotRequestSeq) return;
+    if (error && error.code === 'AUTH' && state.session) {
+      handleAuthLost('Sesi berakhir. Silakan masuk lagi.');
+      return;
+    }
+    const notice = $('#cotNotice');
+    notice.textContent = error && error.message ? error.message : 'Gagal memuat data Monitoring COT.';
+    notice.classList.add('show', 'error');
+  } finally {
+    if (seq === state.cotRequestSeq) {
+      state.cotLoading = false;
+      loading.classList.add('hidden');
+      if (button) { button.disabled = false; button.classList.remove('is-refreshing'); }
+    }
+  }
+}
+
 /* ---------- Hero tab: bagian utama tampil satu per satu ---------- */
 const HERO_TABS = Object.freeze({
   pic: [
     { key: 'assign', label: 'Tugas PIC', panel: 'assign' },
+    { key: 'queue', label: 'Antrean staging', panel: 'queue' },
+    { key: 'decide', label: 'Dashboard', panel: 'decide' },
     { key: 'list', label: 'Daftar task', panel: 'list' },
+    { key: 'cot', label: 'Monitoring COT', panel: 'cot' },
     { key: 'summary', label: 'Ringkasan area', panel: 'summary' },
     { key: 'history', label: 'Riwayat tugas', panel: 'history' }
   ],
   runner: [
     { key: 'area', label: 'Area saya', panel: 'list', runnerTab: 'area' },
     { key: 'mine', label: 'Tugas Saya', panel: 'list', runnerTab: 'mine' },
+    { key: 'progress', label: 'Progres saya', panel: 'decide' },
     { key: 'summary', label: 'Ringkasan area', panel: 'summary' }
   ]
 });
@@ -1607,6 +2179,7 @@ function setHeroTab_(key) {
   state.heroTab = key;
   saveHeroTab_(session.role, key);
   renderHeroTabs_();
+  if (key === 'cot') loadCot();
   if (target.runnerTab && state.runnerTab !== target.runnerTab) {
     state.runnerTab = target.runnerTab;
     state.page = 1;
@@ -1619,6 +2192,7 @@ function initHeroForRole_(role) {
   const def = heroTabsForRole_(role).find((tab) => tab.key === state.heroTab);
   if (role === 'runner' && def && def.runnerTab) state.runnerTab = def.runnerTab;
   renderHeroTabs_();
+  if (role === 'pic' && state.heroTab === 'cot') loadCot();
 }
 
 /* ---------- Peran runner: tab Area / Tugas Saya ---------- */
@@ -1704,10 +2278,12 @@ function renderPickBulk_() {
     '<div class="assign-controls"><label class="pick-meta">Runner <select id="pickRunner" aria-label="Pilih runner">' +
     orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '"' + (person.opsId === state.pickRunnerOpsId ? ' selected' : '') + '>' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ' · beban ' + formatNumber(person.load || 0) + ' binded</option>').join('') +
     '</select></label><label class="pick-meta">Batas waktu <input type="time" id="pickDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label>' +
+    '<label class="pick-meta">Prioritas <select id="pickPriority" aria-label="Prioritas"><option value="Normal"' + (state.assignPriority === 'Tinggi' ? '' : ' selected') + '>Normal</option><option value="Tinggi"' + (state.assignPriority === 'Tinggi' ? ' selected' : '') + '>Tinggi</option></select></label>' +
     '<button type="button" class="assign-btn" id="pickAssignAll"' + (state.pickBusy || !checked.length ? ' disabled' : '') + '>' + (state.pickBusy ? 'Membagikan…' : 'Bagikan task staging tercentang') + '</button></div>' +
     '<div class="pick-meta">Semua task terbuka di staging yang dicentang dibagikan ke runner terpilih. Untuk memilih sebagian task, klik "Bagi tugas" di baris staging.</div>';
   bar.querySelector('#pickRunner').addEventListener('change', (event) => { state.pickRunnerOpsId = event.target.value; });
   bar.querySelector('#pickDeadline').addEventListener('change', (event) => { state.assignDeadline = event.target.value; });
+  bar.querySelector('#pickPriority').addEventListener('change', (event) => { state.assignPriority = event.target.value; });
   bar.querySelector('#pickCheckAll').addEventListener('click', () => {
     const map = state.assignPickChecked || {};
     matched.forEach((area) => { map[area.name] = true; });
@@ -1736,6 +2312,7 @@ async function assignCheckedStaging_() {
       runnerName: runner.name,
       runnerOpsId: runner.opsId,
       deadline: state.assignDeadline || '',
+      priority: state.assignPriority || 'Normal',
       mode: 'Checklist staging',
       dashboard: dashboardRequestPayload_()
     }, 90000);
@@ -1890,6 +2467,157 @@ async function deleteRunner_(opsId) {
     renderRunnerManager_();
   }
 }
+/* ---------- Arah 3: antrean staging (bagi otomatis, beban runner, eskalasi) ---------- */
+function resetQueueState_() {
+  state.queueChecked = {};
+  state.queueLog = [];
+  state.queueBusy = false;
+  state.queueNotice = '';
+  state.queueNoticeIsError = false;
+  state.queueDeadline = '';
+  state.queuePriority = 'Normal';
+  const deadline = $('#queueDeadline');
+  if (deadline) deadline.value = '';
+  const priority = $('#queuePriority');
+  if (priority) priority.value = 'Normal';
+}
+function queueNotice_() {
+  const box = $('#queueNotice');
+  if (!box) return;
+  box.textContent = state.queueNotice || '';
+  box.classList.toggle('error', Boolean(state.queueNoticeIsError));
+  box.classList.toggle('hidden', !state.queueNotice);
+}
+function renderQueuePanel_() {
+  const isPic = Boolean(state.session && state.session.role === 'pic');
+  if (!isPic) return;
+  const queue = (state.data && state.data.queue) || null;
+  const areas = queue && Array.isArray(queue.areas) ? queue.areas : [];
+  const checked = state.queueChecked || {};
+  Object.keys(checked).forEach((name) => {
+    if (!areas.some((area) => area.name === name)) delete checked[name];
+  });
+  state.queueChecked = checked;
+  const openTotal = areas.reduce((sum, area) => sum + Number(area.unassigned || 0), 0);
+  const bindedTotal = areas.reduce((sum, area) => sum + Number(area.unassignedBinded || 0), 0);
+  $('#queueSummary').textContent = areas.length
+    ? formatNumber(areas.length) + ' staging · ' + formatNumber(openTotal) + ' task antre · ' + formatNumber(bindedTotal) + ' binded'
+    : 'Tidak ada task antre.';
+  const list = $('#queueList');
+  list.innerHTML = areas.length ? areas.map((area) => {
+    const on = Boolean(checked[area.name]);
+    const assigned = Math.max(0, Number(area.open || 0) - Number(area.unassigned || 0));
+    return '<div class="queue-row' + (on ? ' active' : '') + '">' +
+      '<label class="queue-main"><input type="checkbox" data-queue-stage="' + escapeHtml(area.name) + '"' + (on ? ' checked' : '') + '>' +
+      '<span><div class="queue-name">Staging ' + escapeHtml(area.name) + '</div>' +
+      '<div class="queue-meta">' + formatNumber(area.unassigned || 0) + ' task antre · ' + formatNumber(area.unassignedBinded || 0) + ' binded</div>' +
+      '<div class="queue-tags">' + (assigned > 0 ? '<span class="work-badge dikerjakan">' + formatNumber(assigned) + ' sudah ditugaskan</span>' : '') + '</div>' +
+      '</span></label></div>';
+  }).join('') : '<div class="queue-empty">Semua task terbuka sudah ditugaskan ke runner, atau belum ada task terbuka.</div>';
+  list.querySelectorAll('[data-queue-stage]').forEach((input) => input.addEventListener('change', () => {
+    if (input.checked) checked[input.dataset.queueStage] = true;
+    else delete checked[input.dataset.queueStage];
+    renderQueuePanel_();
+  }));
+  const checkedAreas = areas.filter((area) => checked[area.name]);
+  const checkedTasks = checkedAreas.reduce((sum, area) => sum + Number(area.unassigned || 0), 0);
+  const checkedBinded = checkedAreas.reduce((sum, area) => sum + Number(area.unassignedBinded || 0), 0);
+  $('#queueBulkInfo').innerHTML = checkedAreas.length
+    ? '<b>' + formatNumber(checkedAreas.length) + ' staging dipilih</b> · ' + formatNumber(checkedTasks) + ' task antre · ' + formatNumber(checkedBinded) + ' binded'
+    : 'Belum ada staging dipilih.';
+  const autoBtn = $('#queueAutoAssign');
+  autoBtn.disabled = state.queueBusy || !checkedAreas.length || !checkedTasks;
+  autoBtn.textContent = state.queueBusy ? 'Membagikan…' : 'Bagi otomatis';
+  const logEl = $('#queueLog');
+  logEl.innerHTML = state.queueLog.length
+    ? '<div class="queue-log"><b>Hasil pembagian otomatis</b><ul>' + state.queueLog.map((line) =>
+      '<li>' + escapeHtml(line.taskId) + ' (' + escapeHtml(line.staging || '—') + ', ' + formatNumber(line.binded || 0) + ' binded) → ' +
+      escapeHtml(line.runnerName || '—') + ' · area ' + escapeHtml(line.runnerArea || '—') + ' · beban kini ' + formatNumber(line.loadAfter || 0) + '</li>').join('') + '</ul></div>'
+    : '';
+  queueNotice_();
+  const esc = queue && Array.isArray(queue.escalation) ? queue.escalation : [];
+  const escTotal = queue ? Number(queue.escalationTotal || 0) : 0;
+  $('#queueEscMeta').textContent = escTotal
+    ? formatNumber(escTotal) + ' task perlu keputusan' + (escTotal > esc.length ? ' (menampilkan ' + formatNumber(esc.length) + ' teratas)' : '')
+    : '';
+  $('#queueEscalation').innerHTML = esc.length ? esc.map((item) => {
+    const late = Boolean(item.late);
+    const note = late ? 'Lewat batas ' + item.deadline : 'Belum mulai · batas ' + item.deadline;
+    return '<div class="queue-esc-row' + (late ? ' danger' : '') + '"><div class="queue-esc-top"><span class="queue-esc-id">' + escapeHtml(item.id) + '</span><div class="queue-tags">' +
+      (String(item.priority || '').toLowerCase() === 'tinggi' ? '<span class="work-badge high">Prioritas tinggi</span>' : '') +
+      '<span class="work-badge ' + escapeHtml(item.workStatus || 'terbuka') + '">' + escapeHtml(WORK_LABELS[item.workStatus] || item.workStatus || 'Terbuka') + '</span>' +
+      '<span class="work-badge' + (late ? ' late' : '') + '">' + escapeHtml(note) + '</span></div></div>' +
+      '<div class="queue-esc-meta">Area ' + escapeHtml(item.staging || '—') + ' · operator ' + escapeHtml(item.operator || '—') + ' · ' + formatNumber(item.binded || 0) + ' binded · ' + escapeHtml(item.assignedTo ? 'Ditugaskan ke ' + item.assignedTo : 'Belum ditugaskan') + '</div></div>';
+  }).join('') : '<div class="queue-empty">Tidak ada task lewat batas atau belum mulai saat ini.</div>';
+  const runners = queue && Array.isArray(queue.runners) ? queue.runners.slice() : [];
+  runners.sort((a, b) => (Number(b.load || 0) - Number(a.load || 0)) || String(a.name || '').localeCompare(String(b.name || ''), 'id'));
+  const maxLoad = Math.max(1, ...runners.map((runner) => Number(runner.load || 0)));
+  $('#queueRunners').innerHTML = runners.length ? runners.map((runner) => {
+    const pct = Math.min(100, Math.round((Number(runner.load || 0) / maxLoad) * 100));
+    const operators = Array.isArray(runner.operators) && runner.operators.length ? runner.operators.join(', ') : '—';
+    return '<div class="queue-runner"><div class="queue-runner-top"><span class="queue-runner-name">' + escapeHtml(runner.name) + ' <span class="pick-badge">Area ' + escapeHtml(runner.area || '—') + '</span></span><span class="queue-runner-load">' + formatNumber(runner.load || 0) + ' binded</span></div>' +
+      '<div class="queue-runner-sub">OPS ' + escapeHtml(runner.opsId) + ' · operator: ' + escapeHtml(operators) + (Number(runner.openCount || 0) ? ' · ' + formatNumber(runner.openCount) + ' task terbuka' : '') + '</div>' +
+      '<div class="queue-bar"><span style="width:' + pct + '%"></span></div></div>';
+  }).join('') : '<div class="queue-empty">Belum ada runner di tab Petugas.</div>';
+}
+async function runQueueAutoAssign_() {
+  if (state.queueBusy) return;
+  const queue = state.data && state.data.queue;
+  const areas = (queue && Array.isArray(queue.areas)) ? queue.areas : [];
+  const names = areas.map((area) => area.name).filter((name) => state.queueChecked[name]);
+  if (!names.length) {
+    state.queueNotice = 'Centang minimal satu staging.';
+    state.queueNoticeIsError = true;
+    renderQueuePanel_();
+    return;
+  }
+  state.queueBusy = true;
+  state.queueNotice = 'Membagikan ' + formatNumber(names.length) + ' staging…';
+  state.queueNoticeIsError = false;
+  renderQueuePanel_();
+  try {
+    const response = await postForm('autoAssignStaging', {
+      stagingAreas: names,
+      deadline: state.queueDeadline || '',
+      priority: state.queuePriority || 'Normal',
+      mode: 'Bagi otomatis',
+      dashboard: dashboardRequestPayload_()
+    }, 90000);
+    const data = (response && response.data) || {};
+    state.queueBusy = false;
+    state.queueChecked = {};
+    state.queueLog = Array.isArray(data.log) ? data.log : [];
+    const count = Number(data.assigned || 0);
+    state.queueNotice = count
+      ? formatNumber(count) + ' task dibagikan otomatis ke runner.'
+      : 'Tidak ada task antre yang bisa dibagikan.';
+    state.queueNoticeIsError = !count;
+    toast(count ? 'Tugas dibagikan otomatis.' : 'Tidak ada task antre.');
+    if (data.dashboard) await loadData({ manual: true, keepNotice: true, preloaded: data.dashboard });
+    else await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    state.queueBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.queueNotice = 'Gagal membagikan otomatis: ' + (error && error.message ? error.message : 'Coba lagi.') + ' Tidak ada tugas yang tersimpan.';
+    state.queueNoticeIsError = true;
+    toast('Tugas belum tersimpan.');
+    renderQueuePanel_();
+  }
+}
+$('#queueCheckAll').addEventListener('click', () => {
+  const areas = (state.data && state.data.queue && state.data.queue.areas) || [];
+  const map = {};
+  areas.forEach((area) => { map[area.name] = true; });
+  state.queueChecked = map;
+  renderQueuePanel_();
+});
+$('#queueCheckNone').addEventListener('click', () => {
+  state.queueChecked = {};
+  renderQueuePanel_();
+});
+$('#queueDeadline').addEventListener('change', (event) => { state.queueDeadline = event.target.value; });
+$('#queuePriority').addEventListener('change', (event) => { state.queuePriority = event.target.value; });
+$('#queueAutoAssign').addEventListener('click', runQueueAutoAssign_);
 function renderAssignPanel() {
   const panel = $('#assignPanel');
   if (!state.session || state.session.role !== 'pic') {
@@ -2026,7 +2754,8 @@ function renderAssignPanel() {
     '<div class="assign-quick"><button type="button" class="staging-toggle" id="assignCheckAll">Pilih semua</button><button type="button" class="staging-toggle" id="assignCheckNone">Kosongkan</button><span class="pick-meta">' + formatNumber(pending) + ' task belum ditugaskan</span></div>' +
     '<div class="assign-controls"><label class="pick-meta">Runner <select id="assignRunner" aria-label="Pilih runner">' +
     orderedRoster.map((person) => '<option value="' + escapeHtml(person.opsId) + '">' + escapeHtml(person.name) + ' · area ' + escapeHtml(person.area || '—') + ((person.operators && person.operators.length) ? ' · PIC ' + escapeHtml(person.operators.join(', ')) : '') + '</option>').join('') +
-    '</select></label><label class="pick-meta">Batas waktu <input type="time" id="assignDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label></div>' +
+    '</select></label><label class="pick-meta">Batas waktu <input type="time" id="assignDeadline" value="' + escapeHtml(state.assignDeadline) + '" aria-label="Batas waktu"></label>' +
+    '<label class="pick-meta">Prioritas <select id="assignPriority" aria-label="Prioritas"><option value="Normal"' + (state.assignPriority === 'Tinggi' ? '' : ' selected') + '>Normal</option><option value="Tinggi"' + (state.assignPriority === 'Tinggi' ? ' selected' : '') + '>Tinggi</option></select></label></div>' +
     '<div class="assign-controls"><button type="button" class="assign-btn" id="assignAll"' + (state.assignBusy ? ' disabled' : '') + '>Bagikan semua (' + formatNumber(tasks.length) + ' task)</button>' +
     '<button type="button" class="assign-btn" id="assignBalanced"' + (state.assignBusy ? ' disabled' : '') + '>Bagi rata</button>' +
     '<button type="button" class="assign-btn" id="assignOperator"' + (state.assignBusy ? ' disabled' : '') + '>Bagi per operator</button>' +
@@ -2035,6 +2764,7 @@ function renderAssignPanel() {
 
   const checkboxes = () => [...box.querySelectorAll('input[type="checkbox"][data-assign-task]')];
   box.querySelector('#assignDeadline').addEventListener('change', (event) => { state.assignDeadline = event.target.value; });
+  box.querySelector('#assignPriority').addEventListener('change', (event) => { state.assignPriority = event.target.value; });
   box.querySelector('#assignCheckAll').addEventListener('click', () => checkboxes().forEach((checkbox) => { checkbox.checked = true; }));
   box.querySelector('#assignCheckNone').addEventListener('click', () => checkboxes().forEach((checkbox) => { checkbox.checked = false; }));
   const deadlineNote = () => state.assignDeadline ? ' Batas waktu ' + state.assignDeadline + '.' : '';
@@ -2104,7 +2834,7 @@ async function runAssign_(groups, mode, noticeText) {
   state.assignNotice = '';
   renderAssignPanel();
   try {
-    await postForm('assignTasks', { stagingArea: state.assignArea, deadline: state.assignDeadline || '', mode: mode, groups: payloadGroups }, 60000);
+    await postForm('assignTasks', { stagingArea: state.assignArea, deadline: state.assignDeadline || '', priority: state.assignPriority || 'Normal', mode: mode, groups: payloadGroups }, 60000);
     state.assignBusy = false;
     state.assignNotice = noticeText;
     toast('Tugas dibagikan ke runner.');
@@ -2230,9 +2960,28 @@ $('#pickSearch').addEventListener('input', (event) => {
 });
 $('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
 $('#refreshBtn').addEventListener('click', () => loadData({ manual: true }));
+$('#cotRefreshBtn').addEventListener('click', () => loadCot());
+$('#cotSearch').addEventListener('input', (event) => {
+  state.cotSearch = event.target.value;
+  clearTimeout(state.cotDebounceTimer);
+  state.cotDebounceTimer = setTimeout(() => { state.cotPage = 1; loadCot(); }, 280);
+});
+$('#cotMode').addEventListener('change', (event) => { state.cotMode = event.target.value; state.cotPage = 1; loadCot(); });
+$('#cotPrevPage').addEventListener('click', () => { if (state.cotPage > 1) { state.cotPage -= 1; loadCot(); } });
+$('#cotNextPage').addEventListener('click', () => {
+  const pageCount = state.cotData ? Math.max(1, Number(state.cotData.pageCount || 1)) : 1;
+  if (state.cotPage < pageCount) { state.cotPage += 1; loadCot(); }
+});
+$('#cotPageInput').addEventListener('change', (event) => {
+  const pageCount = state.cotData ? Math.max(1, Number(state.cotData.pageCount || 1)) : 1;
+  const target = Math.min(pageCount, Math.max(1, Math.trunc(Number(event.target.value) || 1)));
+  state.cotPage = target;
+  loadCot();
+});
 $('#csvFile').addEventListener('change', (event) => importSelectedFile(event.target.files && event.target.files[0]));
 $('#search').addEventListener('input', (event) => { state.search = event.target.value; state.queryRevision += 1; scheduleSearch(); });
 $('#statusFilter').addEventListener('change', (event) => { state.status = event.target.value; state.page = 1; state.queryRevision += 1; loadData(); });
+$('#workFilter').addEventListener('change', (event) => { state.workFilter = event.target.value; state.page = 1; state.queryRevision += 1; loadData(); });
 $('#stagingFilter').addEventListener('change', (event) => setStagingFilterValue(event.target.value));
 $('#bindedMode').addEventListener('change', onBindedModeChange);
 $('#applyBindedRange').addEventListener('click', () => applyManualBindedRange());
@@ -2296,6 +3045,8 @@ document.addEventListener('keydown', (event) => {
   if (event.key !== 'Escape') return;
   if ($('#importModal').classList.contains('show')) closeImportModal(false);
   if ($('#shiftModal').classList.contains('show')) closeShiftModal();
+  if ($('#workModal').classList.contains('show')) closeWorkModal_();
+  if ($('#workHistoryModal').classList.contains('show')) closeWorkHistory_();
 });
 function goToPage(value) {
   if (!state.data) return;
@@ -2311,6 +3062,202 @@ $('#prevPage').addEventListener('click', () => { if (state.data && state.data.pa
 $('#nextPage').addEventListener('click', () => { if (state.data && state.data.page < state.data.pageCount) goToPage(state.data.page + 1); });
 $('#pageInput').addEventListener('change', (event) => goToPage(event.target.value));
 $('#pageInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); goToPage(event.target.value); } });
+
+/* ---------- Modal pekerjaan, foto, dan riwayat ---------- */
+function setWorkModalError_(message) {
+  const box = $('#workModalError');
+  box.textContent = message || '';
+  box.classList.toggle('show', Boolean(message));
+}
+function openWorkModal_(action, taskId) {
+  const items = state.data && Array.isArray(state.data.items) ? state.data.items : [];
+  const item = items.find((row) => row.id === taskId);
+  if (!item) { toast('Task tidak ditemukan. Muat ulang daftar.'); return; }
+  state.workModal = { action: action, taskId: taskId, item: item, note: '', reason: '', photo: '', photoKb: 0, error: '' };
+  state.workModalBusy = false;
+  renderWorkModal_();
+}
+function closeWorkModal_() {
+  state.workModal = null;
+  state.workModalBusy = false;
+  renderWorkModal_();
+}
+function renderWorkModal_() {
+  const backdrop = $('#workModal');
+  const m = state.workModal;
+  if (!m) { backdrop.classList.remove('show'); return; }
+  const titles = { start: 'Mulai kerja', resume: 'Lanjutkan', done: 'Selesaikan', pause: 'Tunda', fail: 'Tandai gagal', reopen: 'Buka ulang' };
+  const subs = {
+    start: 'Status akan menjadi Dikerjakan dan tercatat di riwayat.',
+    resume: 'Pekerjaan kembali ke status Dikerjakan. Alasan tertunda sebelumnya tetap tercatat di riwayat.',
+    done: 'Foto bukti tidak wajib. Foto dikecilkan otomatis supaya ukurannya kecil. Catatan boleh diisi bila perlu.',
+    pause: 'Pekerjaan akan menjadi Tertunda. PILIH alasan supaya PIC tahu kendalanya.',
+    fail: 'Pekerjaan akan menjadi Gagal. Alasan wajib dipilih. Runner boleh menandai gagal sendiri.',
+    reopen: 'Pekerjaan kembali ke status Terbuka dan masuk lagi ke daftar runner. Status sebelumnya tercatat di riwayat.'
+  };
+  $('#workModalTitle').textContent = titles[m.action] + ' ' + m.taskId;
+  $('#workModalSub').textContent = subs[m.action] || '';
+  $('#workModalSubmit').textContent = m.action === 'done' ? 'Selesaikan' : m.action === 'pause' ? 'Tunda' : m.action === 'fail' ? 'Tandai gagal' : m.action === 'reopen' ? 'Buka ulang' : m.action === 'resume' ? 'Lanjutkan' : 'Mulai kerja';
+  $('#workModalSubmit').disabled = Boolean(state.workModalBusy);
+  let body = '';
+  if (m.action === 'done') {
+    body = '<div class="work-modal-field"><label for="workNote">Catatan (opsional)</label><textarea id="workNote" placeholder="Contoh: semua binded sudah dicek di rak A1-03">' + escapeHtml(m.note) + '</textarea></div>' +
+      '<div class="work-modal-field"><label>Foto bukti (opsional)</label><div class="work-photo-box">' +
+      (m.photo ? '<img class="work-photo-preview" src="' + escapeHtml(m.photo) + '" alt="Pratinjau foto bukti">' : '') +
+      '<div class="work-photo-copy">' + (m.photo ? '<b>Foto siap · sekitar ' + m.photoKb + ' KB</b><br>Dikecilkan otomatis. ' : 'Belum ada foto. Opsional, otomatis dikecilkan jadi sekitar 60–90 KB. ') + '</div>' +
+      '<input class="work-photo-input" id="workPhotoInput" type="file" accept="image/*" capture="environment">' +
+      (m.photo ? '<button type="button" class="secondary" data-work-photo="remove">Hapus foto</button>' : '') +
+      '</div></div>';
+  } else if (m.action === 'pause') {
+    body = '<div class="work-modal-field"><label for="workReason">Alasan tertunda (wajib)</label><select id="workReason"><option value="">Pilih alasan…</option>' +
+      PAUSE_REASONS.map((r) => '<option value="' + escapeHtml(r) + '"' + (m.reason === r ? ' selected' : '') + '>' + escapeHtml(r) + '</option>').join('') + '</select></div>' +
+      '<div class="work-modal-field"><label for="workNote">Catatan (opsional)</label><textarea id="workNote" placeholder="Contoh: operator masih di area B">' + escapeHtml(m.note) + '</textarea></div>';
+  } else if (m.action === 'fail') {
+    body = '<div class="work-modal-field"><label for="workReason">Alasan gagal (wajib)</label><select id="workReason"><option value="">Pilih alasan…</option>' +
+      FAIL_REASONS.map((r) => '<option value="' + escapeHtml(r) + '"' + (m.reason === r ? ' selected' : '') + '>' + escapeHtml(r) + '</option>').join('') + '</select></div>' +
+      '<div class="work-modal-field"><label for="workNote">Catatan (opsional)</label><textarea id="workNote" placeholder="Contoh: rak kosong, sudah dicek rak sebelah">' + escapeHtml(m.note) + '</textarea></div>';
+  } else if (m.action === 'reopen') {
+    body = '<div class="work-modal-field"><label for="workNote">Catatan (opsional)</label><textarea id="workNote" placeholder="Contoh: foto bukti kurang jelas, ulangi cek rak">' + escapeHtml(m.note) + '</textarea></div>';
+  }
+  $('#workModalBody').innerHTML = body;
+  setWorkModalError_(m.error || '');
+  const photoInput = $('#workPhotoInput');
+  if (photoInput) photoInput.addEventListener('change', onWorkPhotoChange_);
+  backdrop.classList.add('show');
+}
+function loadImageFromDataUrl_(dataUrl) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
+    img.src = dataUrl;
+  });
+}
+async function compressWorkPhoto_(file) {
+  if (!file || !/^image\//i.test(file.type || '')) throw new Error('File harus berupa foto.');
+  const dataUrl = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = () => resolve(String(reader.result || ''));
+    reader.onerror = () => reject(new Error('Foto tidak dapat dibaca.'));
+    reader.readAsDataURL(file);
+  });
+  const img = await loadImageFromDataUrl_(dataUrl);
+  let maxSide = 640;
+  let quality = 0.55;
+  let result = '';
+  const canvas = document.createElement('canvas');
+  for (let attempt = 0; attempt < 6; attempt++) {
+    const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+    const width = Math.max(1, Math.round((img.width || 1) * scale));
+    const height = Math.max(1, Math.round((img.height || 1) * scale));
+    canvas.width = width;
+    canvas.height = height;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, width, height);
+    ctx.drawImage(img, 0, 0, width, height);
+    result = canvas.toDataURL('image/jpeg', quality);
+    if (Math.round(result.length * 0.75) <= WORK_PHOTO_MAX_BYTES) break;
+    maxSide = Math.round(maxSide * 0.85);
+    quality = Math.max(0.3, quality - 0.07);
+  }
+  const bytes = Math.round(result.length * 0.75);
+  if (bytes > 300 * 1024) throw new Error('Foto masih terlalu besar. Coba foto lain.');
+  return { dataUrl: result, kb: Math.max(1, Math.round(bytes / 1024)) };
+}
+async function onWorkPhotoChange_(event) {
+  const file = event.target.files && event.target.files[0];
+  if (!file || !state.workModal) return;
+  const noteEl = $('#workNote');
+  if (noteEl) state.workModal.note = noteEl.value;
+  const reasonEl = $('#workReason');
+  if (reasonEl) state.workModal.reason = reasonEl.value;
+  try {
+    const res = await compressWorkPhoto_(file);
+    if (!state.workModal) return;
+    state.workModal.photo = res.dataUrl;
+    state.workModal.photoKb = res.kb;
+    state.workModal.error = '';
+    renderWorkModal_();
+  } catch (error) {
+    if (!state.workModal) return;
+    state.workModal.error = error.message || 'Foto gagal diproses.';
+    renderWorkModal_();
+  }
+}
+async function submitWorkModal_() {
+  const m = state.workModal;
+  if (!m || state.workModalBusy) return;
+  const noteEl = $('#workNote');
+  const note = noteEl ? noteEl.value.trim() : '';
+  const reasonEl = $('#workReason');
+  const reason = reasonEl ? reasonEl.value : '';
+  if (m.action === 'pause' && !reason) { m.error = 'Pilih alasan tertunda dulu.'; renderWorkModal_(); return; }
+  if (m.action === 'fail' && !reason) { m.error = 'Pilih alasan gagal dulu.'; renderWorkModal_(); return; }
+  const actionName = { start: 'startWork', resume: 'startWork', pause: 'pauseWork', done: 'completeWork', fail: 'failWork', reopen: 'reopenWork' }[m.action];
+  const payload = { taskId: m.taskId, note: note, reason: reason };
+  if (m.action === 'done') payload.photo = m.photo || '';
+  state.workModalBusy = true;
+  renderWorkModal_();
+  try {
+    await postForm(actionName, payload, 90000);
+    const doneText = { start: 'Pekerjaan dimulai.', resume: 'Pekerjaan dilanjutkan.', pause: 'Pekerjaan ditunda.', done: 'Pekerjaan selesai.', fail: 'Pekerjaan ditandai gagal.', reopen: 'Pekerjaan dibuka ulang.' }[m.action];
+    state.workModal = null;
+    state.workModalBusy = false;
+    renderWorkModal_();
+    toast(doneText || 'Tersimpan.');
+    await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    state.workModalBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    if (state.workModal) { state.workModal.error = error.message || 'Gagal menyimpan.'; renderWorkModal_(); }
+  }
+}
+async function openWorkHistory_(taskId) {
+  state.workHistoryTask = taskId;
+  $('#workHistoryTitle').textContent = 'Riwayat ' + taskId;
+  $('#workHistorySub').textContent = 'Memuat riwayat…';
+  $('#workHistoryList').innerHTML = '';
+  $('#workHistoryModal').classList.add('show');
+  try {
+    const response = await postForm('getWorkHistory', { taskId: taskId }, 45000);
+    if (state.workHistoryTask !== taskId) return;
+    const rows = (response.data && Array.isArray(response.data.history)) ? response.data.history : [];
+    $('#workHistorySub').textContent = rows.length ? rows.length + ' catatan terbaru, terbaru di atas.' : 'Belum ada catatan untuk task ini.';
+    $('#workHistoryList').innerHTML = rows.length ? rows.map((row) =>
+      '<div class="history-row"><span class="h-time">' + escapeHtml((row.at || '').slice(11) || row.at || '') + '</span>' +
+      '<span class="h-who">' + escapeHtml(row.who || '—') + '</span>' +
+      '<span class="h-text">' + escapeHtml(row.text || '') + '</span></div>'
+    ).join('') : '<div class="pick-meta">Belum ada catatan.</div>';
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    $('#workHistorySub').textContent = error.message || 'Riwayat gagal dimuat.';
+  }
+}
+function closeWorkHistory_() {
+  state.workHistoryTask = '';
+  $('#workHistoryModal').classList.remove('show');
+}
+document.addEventListener('click', (event) => {
+  const actBtn = event.target.closest('[data-work-action]');
+  if (actBtn) { openWorkModal_(actBtn.dataset.workAction, actBtn.dataset.workId); return; }
+  const histBtn = event.target.closest('[data-work-history]');
+  if (histBtn) { openWorkHistory_(histBtn.dataset.workHistory); return; }
+  const photoBtn = event.target.closest('[data-work-photo]');
+  if (photoBtn && state.workModal) {
+    const noteEl = $('#workNote');
+    if (noteEl) state.workModal.note = noteEl.value;
+    state.workModal.photo = '';
+    state.workModal.photoKb = 0;
+    state.workModal.error = '';
+    renderWorkModal_();
+  }
+});
+$('#workModalCancel').addEventListener('click', closeWorkModal_);
+$('#workModalSubmit').addEventListener('click', submitWorkModal_);
+$('#workModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeWorkModal_(); });
+$('#workHistoryClose').addEventListener('click', closeWorkHistory_);
+$('#workHistoryModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeWorkHistory_(); });
 
 function showLoginTab(tab) {
   const isRunner = tab !== 'pic';
@@ -2348,7 +3295,13 @@ function enterApp(session) {
   state.assignTasks = null;
   state.assignNotice = '';
   state.assignDeadline = '';
+  state.assignPriority = 'Normal';
   state.assignBusy = false;
+  state.workFilter = 'all';
+  state.workModal = null;
+  state.workModalBusy = false;
+  $('#workModal').classList.remove('show');
+  $('#workHistoryModal').classList.remove('show');
   state.assignPickChecked = {};
   state.pickRunnerOpsId = '';
   state.pickNotice = '';
@@ -2368,6 +3321,8 @@ function enterApp(session) {
     state.stagingFilter = getSavedStagingFilter();
     $('#checkerField').classList.remove('hidden');
   }
+  resetCotState_();
+  resetQueueState_();
   initHeroForRole_(session.role);
   $('#loginScreen').classList.add('hidden');
   $('#appScreen').classList.remove('hidden');
@@ -2389,6 +3344,8 @@ function handleAuthLost(message) {
   state.runnerTab = 'area';
   state.checkedByMe = false;
   state.checkerName = undefined;
+  resetCotState_();
+  resetQueueState_();
   state.stagingFilter = getSavedStagingFilter();
   $('#checkerField').classList.remove('hidden');
   setConnection('error', 'Perlu login');
@@ -2409,6 +3366,8 @@ function logout() {
   state.runnerTab = 'area';
   state.checkedByMe = false;
   state.checkerName = undefined;
+  resetCotState_();
+  resetQueueState_();
   try { state.checkerName = localStorage.getItem(CHECKER_NAME_KEY) || ''; } catch (error) { state.checkerName = ''; }
   state.stagingFilter = getSavedStagingFilter();
   $('#checkerField').classList.remove('hidden');
@@ -2479,6 +3438,7 @@ if (configuredBackend()) {
       state.stagingFilter = getSavedStagingFilter();
       $('#checkerField').classList.remove('hidden');
     }
+    resetCotState_();
     initHeroForRole_(saved.role);
     $('#loginScreen').classList.add('hidden');
     $('#appScreen').classList.remove('hidden');
