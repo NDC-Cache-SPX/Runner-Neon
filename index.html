@@ -70,6 +70,7 @@
     .cot-tab:hover{border-color:#9ac9aa;background:#f6fbf8}.cot-tab.active{background:#274d8f;border-color:#274d8f;color:#fff}
     .cot-stats{margin-bottom:12px}.cot-toolbar{padding:0 0 12px}.cot-table{min-width:980px}
     .cot-diff{color:#946315;font-weight:800}.cot-latest{color:var(--green-dark);font-weight:780}
+    .cot-ind{display:inline-block;padding:4px 8px;border-radius:16px;font-size:11px;font-weight:720;white-space:nowrap}.cot-ind.done{background:#e9f7ef;color:var(--green-dark)}.cot-ind.proses{background:#fff6e7;color:#946315}.cot-ind.belum{background:#f1f4f2;color:#647169}
     .cot-empty-cell{color:#8a958e}
     #cotNotice{margin:0 0 10px}#cotTbody tr.cot-row-diff td{background:#fffdf5}
     @media(max-width:760px){.cot-body{padding:0 12px 13px}.cot-tabs{gap:6px}.cot-tab{padding:7px 10px;font-size:11px}.cot-toolbar{padding:0 0 10px}#cotTableWrap{display:block;max-height:68vh;border-top:1px solid var(--line)}}
@@ -463,7 +464,7 @@
         <span class="toolbar-count" id="cotCount">0 task</span>
       </div>
       <div class="table-scroll" id="cotTableWrap">
-        <table class="cot-table"><thead><tr><th><button type="button" class="th-sort" data-cot-sort="taskId" data-label="Cache Order Task" title="Urutkan Cache Order Task">Cache Order Task<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="total" data-label="Total Qty" title="Urutkan Total Qty">Total Qty<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="bindedLocked" data-label="Binded terkunci" title="Urutkan Binded terkunci">Binded terkunci<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="bindedLatest" data-label="Binded terbaru" title="Urutkan Binded terbaru">Binded terbaru<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="bindedLowest" data-label="Binded terendah" title="Urutkan Binded terendah">Binded terendah<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="stagingLocked" data-label="Staging terkunci" title="Urutkan Staging terkunci">Staging terkunci<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="stagingLatest" data-label="Staging terbaru" title="Urutkan Staging terbaru">Staging terbaru<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="operator" data-label="Operator" title="Urutkan Operator">Operator<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="status" data-label="Status" title="Urutkan Status">Status<span class="sort-ind" aria-hidden="true"></span></button></th></tr></thead><tbody id="cotTbody"></tbody></table>
+        <table class="cot-table"><thead><tr><th><button type="button" class="th-sort" data-cot-sort="taskId" data-label="Cache Order Task" title="Urutkan Cache Order Task">Cache Order Task<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="total" data-label="Total Qty" title="Urutkan Total Qty">Total Qty<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="bindedLocked" data-label="Binded terkunci" title="Urutkan Binded terkunci">Binded terkunci<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="bindedLatest" data-label="Binded terbaru" title="Urutkan Binded terbaru">Binded terbaru<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="bindedLowest" data-label="Binded terendah" title="Urutkan Binded terendah">Binded terendah<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="stagingLocked" data-label="Staging terkunci" title="Urutkan Staging terkunci">Staging terkunci<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="stagingLatest" data-label="Staging terbaru" title="Urutkan Staging terbaru">Staging terbaru<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="operator" data-label="Operator" title="Urutkan Operator">Operator<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="status" data-label="Status" title="Urutkan Status">Status<span class="sort-ind" aria-hidden="true"></span></button></th><th><button type="button" class="th-sort" data-cot-sort="indicator" data-label="Indikator" title="Urutkan Indikator">Indikator<span class="sort-ind" aria-hidden="true"></span></button></th></tr></thead><tbody id="cotTbody"></tbody></table>
       </div>
       <div id="cotEmpty" class="empty hidden"><strong id="cotEmptyTitle">Belum ada snapshot COT</strong><span id="cotEmptyCopy">Jalankan npm run cot:sync untuk mengambil data dari sheet Monitoring mandiri.</span></div>
       <div id="cotLoading" class="loading hidden">Memuat data Monitoring COT…</div>
@@ -2239,7 +2240,13 @@ function renderCot_(data) {
     const bindedDiff = item.bindedLatest !== item.bindedLocked;
     const stagingDiff = item.stagingLatest !== item.stagingLocked;
     const latestStaging = item.stagingLatest || item.stagingLocked;
-    return '<tr' + (bindedDiff ? ' class="cot-row-diff"' : '') + '>' +
+    const indicatorText = String(item.indicator || '').trim();
+    const indicatorKey = indicatorText.toLowerCase();
+    const indicatorClass = indicatorKey === 'done' ? 'done' : (indicatorKey === 'proses' ? 'proses' : 'belum');
+    const indicator = indicatorText
+      ? '<span class="cot-ind ' + indicatorClass + '">' + escapeHtml(indicatorText) + '</span>'
+      : '<span class="cot-empty-cell">—</span>';
+    return '<tr' + (bindedDiff ? ' class="cot-row-diff"' : '') + '>'
       '<td class="id-cell">' + escapeHtml(item.taskId) + '</td>' +
       '<td class="num">' + formatNumber(item.total) + '</td>' +
       '<td class="num">' + formatNumber(item.bindedLocked) + '</td>' +
@@ -2249,6 +2256,7 @@ function renderCot_(data) {
       '<td class="' + (stagingDiff ? 'cot-diff' : '') + '">' + (latestStaging ? escapeHtml(latestStaging) : '<span class="cot-empty-cell">—</span>') + '</td>' +
       '<td class="operator">' + (item.operator ? escapeHtml(item.operator) : '<span class="cot-empty-cell">—</span>') + '</td>' +
       '<td>' + (item.status ? escapeHtml(item.status) : '<span class="cot-empty-cell">—</span>') + '</td>' +
+      '<td>' + indicator + '</td>' +
       '</tr>';
   }).join('');
   const pageInput = $('#cotPageInput');

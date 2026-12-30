@@ -181,7 +181,10 @@ create table if not exists cot_snapshot_control (
   binded_lowest integer not null default 0,
   staging_locked text not null default '',
   staging_latest text not null default '',
+  indicator text not null default '',
   source_index integer not null default 0,
   primary key (snapshot_id, task_id)
 );
+
+alter table cot_snapshot_control add column if not exists indicator text not null default '';
 

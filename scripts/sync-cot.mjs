@@ -109,7 +109,7 @@ async function sheetsBatchGet(spreadsheetId, ranges, auth) {
 }
 
 function block3Range(tab, lastRow) {
-  return `'${tab}'!W3:AC${lastRow}`;
+  return `'${tab}'!W3:BR${lastRow}`;
 }
 
 /** Baca semua tab dari Google Sheets. */
@@ -239,10 +239,10 @@ async function saveToDatabase(payload, capturedAt) {
       );
 
       await insertMany(client, 'cot_snapshot_control',
-        ['snapshot_id', 'task_id', 'total', 'binded_locked', 'binded_latest', 'binded_lowest', 'staging_locked', 'staging_latest', 'source_index'],
+        ['snapshot_id', 'task_id', 'total', 'binded_locked', 'binded_latest', 'binded_lowest', 'staging_locked', 'staging_latest', 'indicator', 'source_index'],
         data.control.map((row, index) => [
           snapshotId, row.taskId, row.total, row.bindedLocked, row.bindedLatest, row.bindedLowest,
-          row.stagingLocked, row.stagingLatest, index
+          row.stagingLocked, row.stagingLatest, row.indicator, index
         ])
       );
 
