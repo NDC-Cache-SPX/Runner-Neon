@@ -2246,7 +2246,7 @@ function renderCot_(data) {
     const indicator = indicatorText
       ? '<span class="cot-ind ' + indicatorClass + '">' + escapeHtml(indicatorText) + '</span>'
       : '<span class="cot-empty-cell">—</span>';
-    return '<tr' + (bindedDiff ? ' class="cot-row-diff"' : '') + '>'
+    return '<tr' + (bindedDiff ? ' class="cot-row-diff"' : '') + '>' +
       '<td class="id-cell">' + escapeHtml(item.taskId) + '</td>' +
       '<td class="num">' + formatNumber(item.total) + '</td>' +
       '<td class="num">' + formatNumber(item.bindedLocked) + '</td>' +
