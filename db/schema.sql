@@ -105,6 +105,16 @@ create table if not exists history (
   ops_id text not null default ''
 );
 
+-- Log pembersihan data oleh PIC (hapus checklist Done / riwayat tugas).
+create table if not exists cleanup_log (
+  id bigserial primary key,
+  at text not null default '',
+  by_name text not null default '',
+  kind text not null default '',
+  rows_removed integer not null default 0,
+  detail text not null default ''
+);
+
 create table if not exists sessions (
   token text primary key,
   user_data jsonb not null,

@@ -37,6 +37,7 @@ Menu `Tugas PIC` (khusus PIC) tampil pertama setelah login:
 - Tombol `Bagi tugas` di baris staging membuka daftar task terbuka di staging itu (maksimum 500 task pertama) untuk memilih sebagian task. PIC bisa memilih runner, mengisi `Batas waktu` (opsional, format JJ:MM), lalu memakai `Bagikan semua`, `Bagi rata` (dibagi ke runner area ini mulai dari beban Binded terbuka paling ringan), `Bagi per operator` (tiap operator dikirim ke runner yang biasa menanganinya), atau `Beri tugas yang dicentang` untuk sebagian task.
 - Tugas yang sudah dibagikan muncul di kolom `Ditugaskan ke` dan `Batas waktu` pada daftar task. Runner melihatnya sebagai badge `dari PIC`, juga di tab `Tugas Saya`.
 - Tab `Riwayat tugas` (khusus PIC) menampilkan 30 catatan terbaru, terbaru di atas.
+- Bagian `Pembersihan data` (khusus PIC) di tab `Riwayat tugas` punya dua tombol: `Hapus checklist Done` (menghapus semua centang Done dan membuka lagi status pekerjaannya) dan `Hapus riwayat tugas` (menghapus semua catatan pembagian tugas). Setiap pembersihan dicatat di tabel `cleanup_log` dan tampil di daftar log pembersihan. Aksi: `clearDoneChecklist`, `clearHistory`.
 - Task yang sudah selesai (sudah dicentang) tidak bisa dibagikan. Pembagian ulang task yang sama akan memperbarui baris `Penugasan` yang ada.
 
 ## Hero tab

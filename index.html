@@ -109,6 +109,14 @@
     .runner-list{display:grid;gap:6px;margin-top:9px;max-height:210px;overflow:auto}
     .runner-row{padding:7px 10px}.runner-row-actions{display:flex;gap:6px}.runner-row-actions .secondary{height:30px;padding:0 9px;font-size:11px}
     .runner-empty{font-size:11px;color:var(--muted)}
+    /* Pembersihan data di tab Riwayat tugas */
+    .cleanup-box{border:1px solid #f0dcc0;border-radius:11px;padding:11px 12px;margin-bottom:12px;background:#fffaf3}
+    .cleanup-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+    .cleanup-head strong{font-size:12px;font-weight:770;color:#2f4a3b}.cleanup-head .pick-meta{display:block;margin-top:2px}
+    .cleanup-actions{display:flex;gap:6px;flex-wrap:wrap}
+    .cleanup-actions .secondary{height:32px;padding:0 10px;font-size:11px}
+    .cleanup-log{margin-top:8px;display:grid;gap:5px;max-height:180px;overflow:auto}
+    .cleanup-log-row{font-size:11px;color:#5d6b62;line-height:1.45;border-top:1px dashed #f0dcc0;padding-top:5px}
     .assign-notice.error{color:#b42318}
     @media(max-width:760px){
       .hero-tabs{gap:6px;padding-bottom:8px}.hero-tab{padding:8px 12px;font-size:11px}
@@ -468,7 +476,20 @@
     <div class="card-head">
       <div class="card-heading"><h2 class="card-title">Riwayat pembagian tugas</h2><div class="card-sub">Catatan tugas yang dibagikan PIC, terbaru di atas.</div></div>
     </div>
-    <div class="assign-body" id="historyList"></div>
+    <div class="assign-body">
+      <div class="cleanup-box" id="cleanupBox" aria-label="Pembersihan data">
+        <div class="cleanup-head">
+          <div><strong>Pembersihan data</strong><span class="pick-meta">Khusus PIC. Setiap pembersihan dicatat di log pembersihan.</span></div>
+          <div class="cleanup-actions">
+            <button type="button" class="secondary" id="clearDoneBtn">Hapus checklist Done</button>
+            <button type="button" class="secondary" id="clearHistoryBtn">Hapus riwayat tugas</button>
+          </div>
+        </div>
+        <div class="assign-notice hidden" id="cleanupNotice"></div>
+        <div class="cleanup-log" id="cleanupLogList"></div>
+      </div>
+      <div id="historyList"></div>
+    </div>
   </section>
   </section>
   </div>
@@ -576,6 +597,10 @@ const state = {
   session: null,
   petugas: [],
   history: [],
+  cleanupLog: [],
+  cleanupBusy: false,
+  cleanupNotice: '',
+  cleanupNoticeIsError: false,
   runnerTab: 'area',
   letter: '',
   assignArea: '',
@@ -1486,6 +1511,7 @@ function renderDashboard(data) {
   const isRunner = session.role === 'runner';
   state.petugas = Array.isArray(data.petugas) ? data.petugas : [];
   state.history = Array.isArray(data.history) ? data.history : [];
+  state.cleanupLog = Array.isArray(data.cleanupLog) ? data.cleanupLog : [];
   if (data.selectedTab) state.dataTab = data.selectedTab;
   renderDataCotTabs_(data);
   if (isRunner) { state.checkerName = session.name || ''; state.stagingFilter = ''; }
@@ -3011,11 +3037,69 @@ async function runAssign_(groups, mode, noticeText) {
     renderAssignPanel();
   }
 }
+function renderCleanupBox_() {
+  const notice = $('#cleanupNotice');
+  if (notice) {
+    notice.textContent = state.cleanupNotice || '';
+    notice.classList.toggle('error', Boolean(state.cleanupNoticeIsError));
+    notice.classList.toggle('hidden', !state.cleanupNotice);
+  }
+  const doneCount = Number(state.data && state.data.checklistCounts && state.data.checklistCounts.done || 0);
+  const doneBtn = $('#clearDoneBtn');
+  if (doneBtn) {
+    doneBtn.textContent = 'Hapus checklist Done (' + formatNumber(doneCount) + ')';
+    doneBtn.disabled = Boolean(state.cleanupBusy) || doneCount <= 0;
+  }
+  const historyBtn = $('#clearHistoryBtn');
+  if (historyBtn) historyBtn.disabled = Boolean(state.cleanupBusy);
+  const logList = $('#cleanupLogList');
+  if (!logList) return;
+  const entries = state.cleanupLog || [];
+  const kindLabel = { checklist_done: 'Checklist Done', history: 'Riwayat tugas' };
+  logList.innerHTML = entries.length ? entries.map((entry) =>
+    '<div class="cleanup-log-row"><b>' + escapeHtml(entry.at || '') + '</b> · oleh ' + escapeHtml(entry.by || '—') +
+    ' · ' + escapeHtml(kindLabel[entry.kind] || entry.kind || '') + ' · ' + formatNumber(entry.rows || 0) + ' baris dihapus' +
+    (entry.detail ? '<br>' + escapeHtml(entry.detail) : '') + '</div>').join('')
+    : '<div class="pick-meta">Belum ada log pembersihan.</div>';
+}
+async function runCleanup_(kind) {
+  if (state.cleanupBusy) return;
+  if (kind === 'checklist_done') {
+    const doneCount = Number(state.data && state.data.checklistCounts && state.data.checklistCounts.done || 0);
+    if (doneCount <= 0) { toast('Tidak ada checklist Done untuk dibersihkan.'); return; }
+    if (typeof window.confirm === 'function' && !window.confirm('Hapus ' + doneCount + ' checklist Done? Task itu kembali ke Belum Checklist.')) return;
+  } else {
+    if (typeof window.confirm === 'function' && !window.confirm('Hapus semua riwayat pembagian tugas? Tindakan ini tercatat di log pembersihan.')) return;
+  }
+  state.cleanupBusy = true;
+  state.cleanupNotice = '';
+  state.cleanupNoticeIsError = false;
+  renderCleanupBox_();
+  try {
+    const action = kind === 'checklist_done' ? 'clearDoneChecklist' : 'clearHistory';
+    const response = await postForm(action, {}, 60000);
+    const removed = Number(response && response.data && response.data.removed || 0);
+    const label = kind === 'checklist_done' ? 'checklist Done' : 'riwayat tugas';
+    state.cleanupNotice = removed > 0 ? formatNumber(removed) + ' baris ' + label + ' dibersihkan.' : 'Tidak ada data ' + label + ' untuk dibersihkan.';
+    toast(state.cleanupNotice);
+    state.cleanupBusy = false;
+    await loadData({ manual: true, keepNotice: true });
+  } catch (error) {
+    state.cleanupBusy = false;
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.cleanupNotice = error.message || 'Pembersihan gagal.';
+    state.cleanupNoticeIsError = true;
+  } finally {
+    state.cleanupBusy = false;
+    renderHistoryPanel();
+  }
+}
 function renderHistoryPanel() {
   const panel = $('#historyPanel');
   const isPic = Boolean(state.session && state.session.role === 'pic');
   panel.classList.toggle('hidden', !isPic);
   if (!isPic) return;
+  renderCleanupBox_();
   const logs = state.history || [];
   $('#historyList').innerHTML = logs.length ? logs.map((entry) =>
     '<div class="pick-row"><div><span class="pick-name">' + escapeHtml(entry.runner) + '</span><span class="pick-badge">' + formatNumber(entry.count) + ' task · ' + escapeHtml(entry.mode || '') + '</span>' +
@@ -3114,6 +3198,8 @@ $('#areaLoadToggle').addEventListener('click', () => setAreaLoadOpen(!state.area
 $('#runnerFormToggle').addEventListener('click', () => { if (state.runnerFormOpen) closeRunnerForm_(); else openRunnerForm_(null); });
 $('#runnerCancelBtn').addEventListener('click', closeRunnerForm_);
 $('#runnerManageForm').addEventListener('submit', saveRunner_);
+$('#clearDoneBtn').addEventListener('click', () => runCleanup_('checklist_done'));
+$('#clearHistoryBtn').addEventListener('click', () => runCleanup_('history'));
 $('#pickSearch').addEventListener('input', (event) => {
   state.assignSearch = event.target.value;
   state.assignPickPage = 1;
@@ -3509,6 +3595,9 @@ function handleAuthLost(message) {
   state.data = null;
   state.petugas = [];
   state.history = [];
+  state.cleanupLog = [];
+  state.cleanupNotice = '';
+  state.cleanupBusy = false;
   state.assignTasks = null;
   state.assignNotice = '';
   state.assignArea = '';
@@ -3531,6 +3620,9 @@ function logout() {
   state.data = null;
   state.petugas = [];
   state.history = [];
+  state.cleanupLog = [];
+  state.cleanupNotice = '';
+  state.cleanupBusy = false;
   state.assignTasks = null;
   state.assignNotice = '';
   state.assignArea = '';
