@@ -83,19 +83,19 @@
     .hero-panel{display:none}.hero-panel.active{display:block}
     /* Menu PIC: sidebar yang bisa dilipat */
     .hero-layout{display:block}
-    .hero-layout.pic-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;align-items:start}
-    .hero-layout.pic-layout .hero-tabs{flex-direction:column;overflow:visible;padding:10px;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:sticky;top:12px}
-    .hero-layout.pic-layout .hero-tab{width:100%;text-align:left;border-color:transparent;background:transparent;border-radius:9px;padding:10px 12px}
-    .hero-layout.pic-layout .hero-tab:hover{background:#f2f8f5;border-color:transparent}
-    .hero-layout.pic-layout .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
+    .hero-layout.side-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;align-items:start}
+    .hero-layout.side-layout .hero-tabs{flex-direction:column;overflow:visible;padding:10px;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:sticky;top:12px}
+    .hero-layout.side-layout .hero-tab{width:100%;text-align:left;border-color:transparent;background:transparent;border-radius:9px;padding:10px 12px}
+    .hero-layout.side-layout .hero-tab:hover{background:#f2f8f5;border-color:transparent}
+    .hero-layout.side-layout .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
     .hero-nav-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:11px;font-weight:750;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
     .hero-nav-collapse{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#52675c;font:800 15px inherit;line-height:1;cursor:pointer}
     .hero-nav-collapse:hover{border-color:#9ac9aa;background:#f6fbf8}
     .menu-toggle{align-items:center;gap:7px;margin-bottom:10px;border:1px solid var(--line);background:#fff;color:#274d8f;font:700 12px inherit;border-radius:10px;padding:8px 12px;cursor:pointer}
     .menu-toggle.hidden{display:none!important}
-    .hero-layout.pic-layout.menu-collapsed{grid-template-columns:minmax(0,1fr)}
-    .hero-layout.pic-layout.menu-collapsed .hero-tabs{display:none}
-    @media(max-width:860px){.hero-layout.pic-layout{display:block}.hero-layout.pic-layout .hero-tabs{position:static;margin-bottom:12px}.hero-layout.pic-layout .hero-tab{padding:9px 11px;font-size:12px}}
+    .hero-layout.side-layout.menu-collapsed{grid-template-columns:minmax(0,1fr)}
+    .hero-layout.side-layout.menu-collapsed .hero-tabs{display:none}
+    @media(max-width:860px){.hero-layout.side-layout{display:block}.hero-layout.side-layout .hero-tabs{position:static;margin-bottom:12px}.hero-layout.side-layout .hero-tab{padding:9px 11px;font-size:12px}}
     /* Beban area bisa dilipat */
     .area-load{margin-bottom:16px}.area-load-head{align-items:center;justify-content:space-between;margin-bottom:0}.area-load.collapsed .area-load-grid{display:none}.area-load.collapsed{padding-bottom:14px}
     .area-load-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.area-load-heading h2{margin:0;font-size:14px;font-weight:770}.area-load-heading span{font-size:11px;color:var(--muted)}
@@ -234,7 +234,7 @@
   </div>
   <div class="cot-tabs data-cot-tabs hidden" id="dataCotBar" role="tablist" aria-label="Pilih tab COT"></div>
   <div class="hero-layout" id="heroLayout">
-    <button type="button" class="menu-toggle hidden" id="picMenuToggle" aria-expanded="false" aria-controls="heroTabs">☰ Menu</button>
+    <button type="button" class="menu-toggle hidden" id="menuToggle" aria-expanded="false" aria-controls="heroTabs">☰ Menu</button>
     <nav class="hero-tabs" id="heroTabs" role="tablist" aria-label="Bagian utama"></nav>
     <div class="hero-panels" id="heroPanels">
   <section class="hero-panel" data-hero="summary">
@@ -657,7 +657,7 @@ const state = {
   cotLoading: false,
   cotSyncing: false,
   cotRequestSeq: 0,
-  picMenuCollapsed: false,
+  menuCollapsed: {},
   cotDebounceTimer: null,
   queueChecked: {},
   queueLog: [],
@@ -677,9 +677,23 @@ const NEW_ALERT_MIN_BINDED = 30;
 const SESSION_KEY = 'cacheOrderSession';
 const AREA_LOAD_KEY = 'cacheOrderAreaLoadOpen';
 const HERO_KEY_PREFIX = 'cacheOrderHeroTab:';
-const PIC_MENU_KEY = 'cacheOrderPicMenuCollapsed';
+const MENU_KEY_PREFIX = 'cacheOrderMenuCollapsed:';
+const PIC_MENU_KEY_OLD = 'cacheOrderPicMenuCollapsed';
 state.areaLoadOpen = (() => { try { return localStorage.getItem(AREA_LOAD_KEY) === '1'; } catch (error) { return false; } })();
-state.picMenuCollapsed = (() => { try { return localStorage.getItem(PIC_MENU_KEY) === '1'; } catch (error) { return false; } })();
+function readMenuCollapsed_(role) {
+  try {
+    const saved = localStorage.getItem(MENU_KEY_PREFIX + role);
+    if (saved !== null) return saved === '1';
+    if (role === 'pic') return localStorage.getItem(PIC_MENU_KEY_OLD) === '1';
+  } catch (error) {}
+  return false;
+}
+function saveMenuCollapsed_(role, collapsed) {
+  try {
+    localStorage.setItem(MENU_KEY_PREFIX + role, collapsed ? '1' : '0');
+    if (role === 'pic') localStorage.removeItem(PIC_MENU_KEY_OLD);
+  } catch (error) {}
+}
 function readSavedSession() {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
@@ -2400,22 +2414,31 @@ function savedHeroTab_(role) {
   return tabs.some((tab) => tab.key === saved) ? saved : (tabs[0] ? tabs[0].key : '');
 }
 function saveHeroTab_(role, key) { try { localStorage.setItem(HERO_KEY_PREFIX + role, key); } catch (error) {} }
-function applyPicMenuState_() {
+function menuCollapsedFor_(role) {
+  if (!role) return false;
+  if (state.menuCollapsed[role] === undefined) state.menuCollapsed[role] = readMenuCollapsed_(role);
+  return Boolean(state.menuCollapsed[role]);
+}
+function applyMenuState_() {
   const layout = $('#heroLayout');
-  const toggle = $('#picMenuToggle');
+  const toggle = $('#menuToggle');
   if (!layout) return;
-  const isPic = Boolean(state.session && state.session.role === 'pic');
-  layout.classList.toggle('pic-layout', isPic);
-  layout.classList.toggle('menu-collapsed', isPic && state.picMenuCollapsed);
+  const role = state.session ? state.session.role : '';
+  const hasMenu = Boolean(role && heroTabsForRole_(role).length);
+  const collapsed = hasMenu && menuCollapsedFor_(role);
+  layout.classList.toggle('side-layout', hasMenu);
+  layout.classList.toggle('menu-collapsed', collapsed);
   if (toggle) {
-    toggle.classList.toggle('hidden', !isPic || !state.picMenuCollapsed);
-    toggle.setAttribute('aria-expanded', state.picMenuCollapsed ? 'false' : 'true');
+    toggle.classList.toggle('hidden', !collapsed);
+    toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   }
 }
-function setPicMenuCollapsed_(collapsed) {
-  state.picMenuCollapsed = Boolean(collapsed);
-  try { localStorage.setItem(PIC_MENU_KEY, state.picMenuCollapsed ? '1' : '0'); } catch (error) {}
-  applyPicMenuState_();
+function setMenuCollapsed_(collapsed) {
+  const role = state.session ? state.session.role : '';
+  if (!role) return;
+  state.menuCollapsed[role] = Boolean(collapsed);
+  saveMenuCollapsed_(role, state.menuCollapsed[role]);
+  applyMenuState_();
 }
 function renderHeroTabs_() {
   const nav = $('#heroTabs');
@@ -2426,21 +2449,19 @@ function renderHeroTabs_() {
     nav.innerHTML = '';
     nav.classList.add('hidden');
     document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.remove('active'));
-    applyPicMenuState_();
+    applyMenuState_();
     return;
   }
   if (!tabs.some((tab) => tab.key === state.heroTab)) state.heroTab = savedHeroTab_(session.role);
   nav.classList.remove('hidden');
-  const isPic = session && session.role === 'pic';
-  const head = isPic
-    ? '<div class="hero-nav-head"><span>Menu PIC</span><button type="button" class="hero-nav-collapse" id="picMenuCollapse" aria-label="Lipat menu" title="Lipat menu">‹</button></div>'
-    : '';
+  const menuTitle = session.role === 'pic' ? 'Menu PIC' : 'Menu Runner';
+  const head = '<div class="hero-nav-head"><span>' + menuTitle + '</span><button type="button" class="hero-nav-collapse" id="menuCollapse" aria-label="Lipat menu" title="Lipat menu">‹</button></div>';
   nav.innerHTML = head + tabs.map((tab) =>
     '<button type="button" class="hero-tab' + (state.heroTab === tab.key ? ' active' : '') + '" role="tab" aria-selected="' + (state.heroTab === tab.key ? 'true' : 'false') + '" data-hero-tab="' + escapeHtml(tab.key) + '">' + escapeHtml(tab.label) + '</button>').join('');
   nav.querySelectorAll('[data-hero-tab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.heroTab)));
-  const collapse = $('#picMenuCollapse');
-  if (collapse) collapse.addEventListener('click', () => setPicMenuCollapsed_(true));
-  applyPicMenuState_();
+  const collapse = $('#menuCollapse');
+  if (collapse) collapse.addEventListener('click', () => setMenuCollapsed_(true));
+  applyMenuState_();
   const current = tabs.find((tab) => tab.key === state.heroTab) || tabs[0];
   document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.hero === current.panel));
 }
@@ -3298,7 +3319,7 @@ $('#runnerManageForm').addEventListener('submit', saveRunner_);
 $('#clearDoneBtn').addEventListener('click', () => runCleanup_('checklist_done'));
 $('#clearImportBtn').addEventListener('click', () => runCleanup_('imported_orders'));
 $('#clearHistoryBtn').addEventListener('click', () => runCleanup_('history'));
-$('#picMenuToggle').addEventListener('click', () => setPicMenuCollapsed_(false));
+$('#menuToggle').addEventListener('click', () => setMenuCollapsed_(false));
 $('#pickSearch').addEventListener('input', (event) => {
   state.assignSearch = event.target.value;
   state.assignPickPage = 1;
