@@ -89,9 +89,13 @@
     .hero-layout.side-layout .hero-tab:hover{background:#f2f8f5;border-color:transparent}
     .hero-layout.side-layout .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
     .hero-nav-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:11px;font-weight:750;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
-    .hero-nav-collapse{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#52675c;font:800 15px inherit;line-height:1;cursor:pointer}
+    .hero-nav-collapse{flex:0 0 auto;width:40px;height:40px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#52675c;font:800 18px inherit;line-height:1;cursor:pointer}
     .hero-nav-collapse:hover{border-color:#9ac9aa;background:#f6fbf8}
-    .menu-toggle{align-items:center;gap:7px;margin-bottom:10px;border:1px solid var(--line);background:#fff;color:#274d8f;font:700 12px inherit;border-radius:10px;padding:8px 12px;cursor:pointer}
+    .hero-nav-collapse:focus-visible,.menu-toggle:focus-visible{outline:2px solid #57b985;outline-offset:2px}
+    .hero-tab-badge{display:inline-block;margin-left:8px;min-width:20px;padding:1px 7px;border-radius:999px;background:#e8f1ff;color:#274d8f;font-size:11px;font-weight:750;text-align:center;vertical-align:middle}
+    .hero-tab.active .hero-tab-badge{background:#fff;color:var(--green-dark)}
+    .hero-tab-badge.hidden{display:none}
+    .menu-toggle{display:inline-flex;align-items:center;gap:7px;min-height:40px;margin-bottom:10px;border:1px solid var(--line);background:#fff;color:#274d8f;font:700 12px inherit;border-radius:10px;padding:9px 14px;cursor:pointer}
     .menu-toggle.hidden{display:none!important}
     .hero-layout.side-layout.menu-collapsed{grid-template-columns:minmax(0,1fr)}
     .hero-layout.side-layout.menu-collapsed .hero-tabs{display:none}
@@ -658,6 +662,7 @@ const state = {
   cotSyncing: false,
   cotRequestSeq: 0,
   menuCollapsed: {},
+  menuNarrowOpen: false,
   cotDebounceTimer: null,
   queueChecked: {},
   queueLog: [],
@@ -679,6 +684,11 @@ const AREA_LOAD_KEY = 'cacheOrderAreaLoadOpen';
 const HERO_KEY_PREFIX = 'cacheOrderHeroTab:';
 const MENU_KEY_PREFIX = 'cacheOrderMenuCollapsed:';
 const PIC_MENU_KEY_OLD = 'cacheOrderPicMenuCollapsed';
+const MENU_NARROW_QUERY = '(max-width:860px)';
+const LEGACY_HERO_TABS = { runner: { area: 'tugas', mine: 'tugas' } };
+function isNarrowMenu_() {
+  try { return window.matchMedia(MENU_NARROW_QUERY).matches; } catch (error) { return window.innerWidth <= 860; }
+}
 state.areaLoadOpen = (() => { try { return localStorage.getItem(AREA_LOAD_KEY) === '1'; } catch (error) { return false; } })();
 function readMenuCollapsed_(role) {
   try {
@@ -1546,6 +1556,7 @@ function renderDecisionPanel_(data) {
 
 function renderDashboard(data) {
   state.data = data;
+  updateMenuBadges_();
   const session = state.session || { role: 'runner', area: '', name: '' };
   const isRunner = session.role === 'runner';
   state.petugas = Array.isArray(data.petugas) ? data.petugas : [];
@@ -2400,8 +2411,7 @@ const HERO_TABS = Object.freeze({
     { key: 'history', label: 'Riwayat tugas', panel: 'history' }
   ],
   runner: [
-    { key: 'area', label: 'Area saya', panel: 'list', runnerTab: 'area' },
-    { key: 'mine', label: 'Tugas Saya', panel: 'list', runnerTab: 'mine' },
+    { key: 'tugas', label: 'Area & Tugas', panel: 'list' },
     { key: 'progress', label: 'Progres saya', panel: 'decide' },
     { key: 'summary', label: 'Ringkasan area', panel: 'summary' }
   ]
@@ -2411,9 +2421,37 @@ function savedHeroTab_(role) {
   const tabs = heroTabsForRole_(role);
   let saved = '';
   try { saved = localStorage.getItem(HERO_KEY_PREFIX + role) || ''; } catch (error) {}
+  const legacy = LEGACY_HERO_TABS[role] || {};
+  if (legacy[saved]) saved = legacy[saved];
   return tabs.some((tab) => tab.key === saved) ? saved : (tabs[0] ? tabs[0].key : '');
 }
 function saveHeroTab_(role, key) { try { localStorage.setItem(HERO_KEY_PREFIX + role, key); } catch (error) {} }
+function menuBadges_() {
+  const session = state.session;
+  const data = state.data;
+  const badges = {};
+  if (!session || !data) return badges;
+  if (session.role === 'pic') {
+    const options = Array.isArray(data.stagingOptions) ? data.stagingOptions : [];
+    const openAreas = options.filter((opt) => opt && Number(opt.open || 0) > 0).length;
+    if (openAreas) badges.assign = openAreas;
+    const areas = data.queue && Array.isArray(data.queue.areas) ? data.queue.areas : [];
+    const unassigned = areas.reduce((sum, area) => sum + Number(area.unassigned || 0), 0);
+    if (unassigned) badges.queue = unassigned;
+  } else if (session.role === 'runner') {
+    const assignedOpen = Number((data.stats && data.stats.runnerAssignedOpen) || 0);
+    if (assignedOpen) badges.tugas = assignedOpen;
+  }
+  return badges;
+}
+function updateMenuBadges_() {
+  const badges = menuBadges_();
+  document.querySelectorAll('#heroTabs [data-hero-tab-badge]').forEach((el) => {
+    const value = badges[el.dataset.heroTabBadge];
+    if (value) { el.textContent = formatNumber(value); el.classList.remove('hidden'); }
+    else { el.textContent = ''; el.classList.add('hidden'); }
+  });
+}
 function menuCollapsedFor_(role) {
   if (!role) return false;
   if (state.menuCollapsed[role] === undefined) state.menuCollapsed[role] = readMenuCollapsed_(role);
@@ -2424,21 +2462,37 @@ function applyMenuState_() {
   const toggle = $('#menuToggle');
   if (!layout) return;
   const role = state.session ? state.session.role : '';
-  const hasMenu = Boolean(role && heroTabsForRole_(role).length);
-  const collapsed = hasMenu && menuCollapsedFor_(role);
+  const tabs = role ? heroTabsForRole_(role) : [];
+  const hasMenu = Boolean(tabs.length);
+  const narrow = isNarrowMenu_();
+  const collapsed = hasMenu && (narrow ? !state.menuNarrowOpen : menuCollapsedFor_(role));
   layout.classList.toggle('side-layout', hasMenu);
   layout.classList.toggle('menu-collapsed', collapsed);
+  const collapse = $('#menuCollapse');
+  if (collapse) collapse.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
   if (toggle) {
     toggle.classList.toggle('hidden', !collapsed);
     toggle.setAttribute('aria-expanded', collapsed ? 'false' : 'true');
+    const active = tabs.find((tab) => tab.key === state.heroTab) || tabs[0];
+    if (active) toggle.textContent = '☰ ' + active.label;
   }
 }
 function setMenuCollapsed_(collapsed) {
   const role = state.session ? state.session.role : '';
   if (!role) return;
-  state.menuCollapsed[role] = Boolean(collapsed);
-  saveMenuCollapsed_(role, state.menuCollapsed[role]);
-  applyMenuState_();
+  const nav = $('#heroTabs');
+  const active = document.activeElement;
+  const fromMenu = Boolean(nav && active && nav.contains(active));
+  if (isNarrowMenu_()) {
+    state.menuNarrowOpen = !collapsed;
+    applyMenuState_();
+  } else {
+    state.menuCollapsed[role] = Boolean(collapsed);
+    saveMenuCollapsed_(role, state.menuCollapsed[role]);
+    applyMenuState_();
+  }
+  const toggle = $('#menuToggle');
+  if (collapsed && fromMenu && toggle && !toggle.classList.contains('hidden')) toggle.focus();
 }
 function renderHeroTabs_() {
   const nav = $('#heroTabs');
@@ -2455,36 +2509,58 @@ function renderHeroTabs_() {
   if (!tabs.some((tab) => tab.key === state.heroTab)) state.heroTab = savedHeroTab_(session.role);
   nav.classList.remove('hidden');
   const menuTitle = session.role === 'pic' ? 'Menu PIC' : 'Menu Runner';
-  const head = '<div class="hero-nav-head"><span>' + menuTitle + '</span><button type="button" class="hero-nav-collapse" id="menuCollapse" aria-label="Lipat menu" title="Lipat menu">‹</button></div>';
+  const head = '<div class="hero-nav-head" role="presentation"><span>' + menuTitle + '</span><button type="button" class="hero-nav-collapse" id="menuCollapse" aria-label="Lipat menu" aria-controls="heroTabs" aria-expanded="true" title="Lipat menu">‹</button></div>';
   nav.innerHTML = head + tabs.map((tab) =>
-    '<button type="button" class="hero-tab' + (state.heroTab === tab.key ? ' active' : '') + '" role="tab" aria-selected="' + (state.heroTab === tab.key ? 'true' : 'false') + '" data-hero-tab="' + escapeHtml(tab.key) + '">' + escapeHtml(tab.label) + '</button>').join('');
+    '<button type="button" class="hero-tab' + (state.heroTab === tab.key ? ' active' : '') + '" id="heroTab-' + escapeHtml(tab.key) + '" role="tab" aria-selected="' + (state.heroTab === tab.key ? 'true' : 'false') + '" aria-controls="heroPanel-' + escapeHtml(tab.panel) + '" data-hero-tab="' + escapeHtml(tab.key) + '">' + escapeHtml(tab.label) + '<span class="hero-tab-badge hidden" data-hero-tab-badge="' + escapeHtml(tab.key) + '"></span></button>').join('');
   nav.querySelectorAll('[data-hero-tab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.heroTab)));
   const collapse = $('#menuCollapse');
   if (collapse) collapse.addEventListener('click', () => setMenuCollapsed_(true));
-  applyMenuState_();
   const current = tabs.find((tab) => tab.key === state.heroTab) || tabs[0];
-  document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.hero === current.panel));
+  document.querySelectorAll('.hero-panel').forEach((panel) => {
+    const key = panel.dataset.hero || '';
+    const tab = tabs.find((item) => item.panel === key);
+    panel.id = 'heroPanel-' + key;
+    panel.setAttribute('role', 'tabpanel');
+    if (tab) panel.setAttribute('aria-labelledby', 'heroTab-' + tab.key);
+    panel.classList.toggle('active', panel.dataset.hero === current.panel);
+  });
+  updateMenuBadges_();
+  applyMenuState_();
 }
 function setHeroTab_(key) {
   const session = state.session;
   if (!session) return;
   const target = heroTabsForRole_(session.role).find((tab) => tab.key === key);
   if (!target) return;
+  const nav = $('#heroTabs');
+  const active = document.activeElement;
+  const fromMenu = Boolean(nav && active && nav.contains(active));
+  const narrow = isNarrowMenu_();
   state.heroTab = key;
   saveHeroTab_(session.role, key);
+  if (narrow) state.menuNarrowOpen = false;
   renderHeroTabs_();
-  if (key === 'cot') loadCot();
-  if (target.runnerTab && state.runnerTab !== target.runnerTab) {
-    state.runnerTab = target.runnerTab;
-    state.page = 1;
-    state.queryRevision += 1;
-    loadData();
+  if (narrow && fromMenu) {
+    const toggle = $('#menuToggle');
+    if (toggle) toggle.focus();
   }
+  if (key === 'cot') loadCot();
+}
+function setRunnerTab_(runnerTab) {
+  if (state.runnerTab === runnerTab) return;
+  state.runnerTab = runnerTab;
+  state.page = 1;
+  state.queryRevision += 1;
+  loadData();
 }
 function initHeroForRole_(role) {
   state.heroTab = savedHeroTab_(role);
-  const def = heroTabsForRole_(role).find((tab) => tab.key === state.heroTab);
-  if (role === 'runner' && def && def.runnerTab) state.runnerTab = def.runnerTab;
+  state.menuNarrowOpen = false;
+  if (role === 'runner') {
+    let raw = '';
+    try { raw = localStorage.getItem(HERO_KEY_PREFIX + role) || ''; } catch (error) {}
+    state.runnerTab = raw === 'mine' ? 'mine' : 'area';
+  }
   renderHeroTabs_();
   if (role === 'pic' && state.heroTab === 'cot') loadCot();
 }
@@ -2504,7 +2580,7 @@ function renderRunnerBar(options) {
     '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? '' : ' active') + '" data-rtab="area">Area ' + escapeHtml(session.area || '—') + ' · ' + formatNumber(areaOpen) + ' terbuka</button>' +
     '<button type="button" class="staging-chip' + (state.runnerTab === 'mine' ? ' active' : '') + '" data-rtab="mine">Tugas Saya · ' + formatNumber(assignedOpen) + '</button>' +
     '<span class="staging-tools"><button type="button" class="staging-toggle' + (state.newAlert ? ' is-on' : '') + '" id="newAlertToggle" aria-pressed="' + (state.newAlert ? 'true' : 'false') + '">Alert task baru: ' + (state.newAlert ? 'Aktif' : 'Nonaktif') + '</button></span>';
-  bar.querySelectorAll('[data-rtab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.rtab)));
+  bar.querySelectorAll('[data-rtab]').forEach((button) => button.addEventListener('click', () => setRunnerTab_(button.dataset.rtab)));
   $('#newAlertToggle').addEventListener('click', toggleNewAlert);
   bar.classList.remove('hidden');
 }
@@ -3320,6 +3396,19 @@ $('#clearDoneBtn').addEventListener('click', () => runCleanup_('checklist_done')
 $('#clearImportBtn').addEventListener('click', () => runCleanup_('imported_orders'));
 $('#clearHistoryBtn').addEventListener('click', () => runCleanup_('history'));
 $('#menuToggle').addEventListener('click', () => setMenuCollapsed_(false));
+try {
+  const narrowQuery = window.matchMedia(MENU_NARROW_QUERY);
+  if (narrowQuery.addEventListener) narrowQuery.addEventListener('change', applyMenuState_);
+  else narrowQuery.addListener(applyMenuState_);
+} catch (error) { window.addEventListener('resize', applyMenuState_); }
+document.addEventListener('keydown', (event) => {
+  if (event.key !== 'Escape') return;
+  const nav = $('#heroTabs');
+  if (!nav || !nav.contains(document.activeElement)) return;
+  if (getComputedStyle(nav).display === 'none') return;
+  event.preventDefault();
+  setMenuCollapsed_(true);
+});
 $('#pickSearch').addEventListener('input', (event) => {
   state.assignSearch = event.target.value;
   state.assignPickPage = 1;
