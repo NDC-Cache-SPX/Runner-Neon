@@ -1,4 +1,7 @@
 import { handleAction } from '../lib/app.js';
+
+// Sinkronisasi COT membaca sheet lalu menyimpan snapshot; butuh waktu lebih dari default.
+export const maxDuration = 60;
 import { issueCsrfToken } from '../lib/auth.js';
 import { CONFIG } from '../lib/config.js';
 

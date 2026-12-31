@@ -14,7 +14,7 @@
     "db:migrate:check": "node scripts/migrate-from-sheets.mjs --dry-run",
     "cot:sync": "node scripts/sync-cot.mjs",
     "cot:sync:env": "node --env-file=.env scripts/sync-cot.mjs",
-    "check": "node --check api/index.js && node --check lib/app.js && node --check lib/actions.js && node --check lib/dashboard.js && node --check lib/auth.js && node --check lib/csv.js && node --check lib/import.js && node --check lib/categories.js && node --check lib/time.js && node --check lib/db.js && node --check lib/cot.js && node --check lib/cot-monitor.js && node --check lib/insights.js && node --check scripts/apply-schema.mjs && node --check scripts/migrate-from-sheets.mjs && node --check scripts/sync-cot.mjs && node --check server.js"
+    "check": "node --check api/index.js && node --check lib/app.js && node --check lib/actions.js && node --check lib/dashboard.js && node --check lib/auth.js && node --check lib/csv.js && node --check lib/import.js && node --check lib/categories.js && node --check lib/time.js && node --check lib/db.js && node --check lib/cot.js && node --check lib/cot-monitor.js && node --check lib/cot-sync.js && node --check lib/insights.js && node --check scripts/apply-schema.mjs && node --check scripts/migrate-from-sheets.mjs && node --check scripts/sync-cot.mjs && node --check server.js"
   },
   "dependencies": {
     "pg": "^8.13.1",

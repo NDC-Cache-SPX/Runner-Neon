@@ -81,6 +81,21 @@
     .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:0 3px 9px #0a9d5d26}
     .hero-tab:focus-visible{outline:2px solid #57b985;outline-offset:2px}
     .hero-panel{display:none}.hero-panel.active{display:block}
+    /* Menu PIC: sidebar yang bisa dilipat */
+    .hero-layout{display:block}
+    .hero-layout.pic-layout{display:grid;grid-template-columns:224px minmax(0,1fr);gap:16px;align-items:start}
+    .hero-layout.pic-layout .hero-tabs{flex-direction:column;overflow:visible;padding:10px;gap:4px;background:#fff;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);position:sticky;top:12px}
+    .hero-layout.pic-layout .hero-tab{width:100%;text-align:left;border-color:transparent;background:transparent;border-radius:9px;padding:10px 12px}
+    .hero-layout.pic-layout .hero-tab:hover{background:#f2f8f5;border-color:transparent}
+    .hero-layout.pic-layout .hero-tab.active{background:var(--green);border-color:var(--green);color:#fff;box-shadow:none}
+    .hero-nav-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:2px 4px 8px;margin-bottom:4px;border-bottom:1px solid var(--line);font-size:11px;font-weight:750;letter-spacing:.4px;color:var(--muted);text-transform:uppercase}
+    .hero-nav-collapse{width:28px;height:28px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#52675c;font:800 15px inherit;line-height:1;cursor:pointer}
+    .hero-nav-collapse:hover{border-color:#9ac9aa;background:#f6fbf8}
+    .menu-toggle{align-items:center;gap:7px;margin-bottom:10px;border:1px solid var(--line);background:#fff;color:#274d8f;font:700 12px inherit;border-radius:10px;padding:8px 12px;cursor:pointer}
+    .menu-toggle.hidden{display:none!important}
+    .hero-layout.pic-layout.menu-collapsed{grid-template-columns:minmax(0,1fr)}
+    .hero-layout.pic-layout.menu-collapsed .hero-tabs{display:none}
+    @media(max-width:860px){.hero-layout.pic-layout{display:block}.hero-layout.pic-layout .hero-tabs{position:static;margin-bottom:12px}.hero-layout.pic-layout .hero-tab{padding:9px 11px;font-size:12px}}
     /* Beban area bisa dilipat */
     .area-load{margin-bottom:16px}.area-load-head{align-items:center;justify-content:space-between;margin-bottom:0}.area-load.collapsed .area-load-grid{display:none}.area-load.collapsed{padding-bottom:14px}
     .area-load-heading{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;min-width:0}.area-load-heading h2{margin:0;font-size:14px;font-weight:770}.area-load-heading span{font-size:11px;color:var(--muted)}
@@ -218,8 +233,10 @@
     <input id="csvFile" type="file" accept=".csv,.txt,.tsv,.xlsx,.xls,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" multiple class="hidden">
   </div>
   <div class="cot-tabs data-cot-tabs hidden" id="dataCotBar" role="tablist" aria-label="Pilih tab COT"></div>
-  <nav class="hero-tabs" id="heroTabs" role="tablist" aria-label="Bagian utama"></nav>
-  <div class="hero-panels" id="heroPanels">
+  <div class="hero-layout" id="heroLayout">
+    <button type="button" class="menu-toggle hidden" id="picMenuToggle" aria-expanded="false" aria-controls="heroTabs">☰ Menu</button>
+    <nav class="hero-tabs" id="heroTabs" role="tablist" aria-label="Bagian utama"></nav>
+    <div class="hero-panels" id="heroPanels">
   <section class="hero-panel" data-hero="summary">
   <section class="stats" id="statsGrid" aria-label="Ringkasan data">
     <div class="stat"><div class="stat-label"><i class="dot" style="background:#54b880"></i>Complete Time terisi</div><div class="stat-value" id="statComplete">—</div><div class="stat-sub">task pada data aktif yang memiliki waktu selesai</div></div>
@@ -441,6 +458,7 @@
         <div class="card-sub" id="cotMeta">Memuat snapshot Monitoring mandiri…</div>
       </div>
       <div class="card-actions">
+        <button class="secondary refresh-btn" id="cotSyncBtn" type="button" aria-label="Ambil snapshot baru dari sheet Monitoring mandiri"><span class="refresh-icon" aria-hidden="true">⟳</span><span>Sinkron dari sheet</span></button>
         <button class="secondary refresh-btn" id="cotRefreshBtn" type="button" aria-label="Muat ulang data Monitoring COT"><span class="refresh-icon" aria-hidden="true">↻</span><span>Refresh COT</span></button>
       </div>
     </div>
@@ -483,6 +501,7 @@
           <div><strong>Pembersihan data</strong><span class="pick-meta">Khusus PIC. Setiap pembersihan dicatat di log pembersihan.</span></div>
           <div class="cleanup-actions">
             <button type="button" class="secondary" id="clearDoneBtn">Hapus checklist Done</button>
+            <button type="button" class="secondary" id="clearImportBtn">Hapus data import</button>
             <button type="button" class="secondary" id="clearHistoryBtn">Hapus riwayat tugas</button>
           </div>
         </div>
@@ -493,6 +512,7 @@
     </div>
   </section>
   </section>
+  </div>
   </div>
   <div class="preview-note">Data dimuat langsung dari spreadsheet internal melalui Apps Script; file CSV tidak disimpan di repositori GitHub.</div>
 </main>
@@ -635,7 +655,9 @@ const state = {
   cotPage: 1,
   cotData: null,
   cotLoading: false,
+  cotSyncing: false,
   cotRequestSeq: 0,
+  picMenuCollapsed: false,
   cotDebounceTimer: null,
   queueChecked: {},
   queueLog: [],
@@ -655,7 +677,9 @@ const NEW_ALERT_MIN_BINDED = 30;
 const SESSION_KEY = 'cacheOrderSession';
 const AREA_LOAD_KEY = 'cacheOrderAreaLoadOpen';
 const HERO_KEY_PREFIX = 'cacheOrderHeroTab:';
+const PIC_MENU_KEY = 'cacheOrderPicMenuCollapsed';
 state.areaLoadOpen = (() => { try { return localStorage.getItem(AREA_LOAD_KEY) === '1'; } catch (error) { return false; } })();
+state.picMenuCollapsed = (() => { try { return localStorage.getItem(PIC_MENU_KEY) === '1'; } catch (error) { return false; } })();
 function readSavedSession() {
   try {
     const parsed = JSON.parse(sessionStorage.getItem(SESSION_KEY) || 'null');
@@ -2210,7 +2234,7 @@ function renderCot_(data) {
     $('#cotTableWrap').classList.add('hidden');
     $('#cotEmpty').classList.remove('hidden');
     $('#cotEmptyTitle').textContent = 'Belum ada snapshot COT';
-    $('#cotEmptyCopy').textContent = 'Jalankan npm run cot:sync untuk mengambil data dari sheet Monitoring mandiri.';
+    $('#cotEmptyCopy').textContent = 'Klik Sinkron dari sheet di menu Monitoring COT untuk mengambil data dari sheet Monitoring mandiri.';
     $('#cotPageCount').textContent = '0';
     $('#cotPrevPage').disabled = true;
     $('#cotNextPage').disabled = true;
@@ -2270,7 +2294,7 @@ function renderCot_(data) {
   $('#cotEmpty').classList.toggle('hidden', !empty);
   if (empty) {
     $('#cotEmptyTitle').textContent = filteredRows ? 'Tidak ada task yang cocok' : 'Snapshot COT masih kosong';
-    $('#cotEmptyCopy').textContent = filteredRows ? 'Ubah kata kunci atau filter untuk melihat task lain.' : 'Jalankan npm run cot:sync untuk mengambil data dari sheet Monitoring mandiri.';
+    $('#cotEmptyCopy').textContent = filteredRows ? 'Ubah kata kunci atau filter untuk melihat task lain.' : 'Klik Sinkron dari sheet di menu Monitoring COT untuk mengambil data dari sheet Monitoring mandiri.';
   }
   notice.classList.remove('show', 'error');
   notice.textContent = '';
@@ -2319,14 +2343,45 @@ async function loadCot() {
   }
 }
 
+async function syncCotSnapshot_() {
+  if (state.cotSyncing) return;
+  const button = $('#cotSyncBtn');
+  const notice = $('#cotNotice');
+  state.cotSyncing = true;
+  if (button) { button.disabled = true; button.classList.add('is-refreshing'); }
+  notice.classList.remove('error');
+  notice.textContent = 'Mengambil snapshot baru dari sheet Monitoring mandiri…';
+  notice.classList.add('show');
+  try {
+    const result = await postForm('syncCot', {}, 180000);
+    const data = result && result.data ? result.data : {};
+    const saved = Array.isArray(data.summary) ? data.summary : [];
+    const tabLines = saved.map((item) => cotTabLabel_(item.tab) + ' #' + item.snapshotId).join(', ');
+    await loadData({ manual: true, keepNotice: true });
+    await loadCot();
+    notice.textContent = 'Snapshot baru tersimpan' + (tabLines ? ': ' + tabLines : '') + (data.capturedAt ? ' · diambil ' + data.capturedAt + ' WIB.' : '.');
+    notice.classList.remove('error');
+    notice.classList.add('show');
+    toast('Snapshot COT diperbarui.');
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    notice.textContent = error && error.message ? error.message : 'Snapshot COT gagal diperbarui.';
+    notice.classList.add('show', 'error');
+    toast('Snapshot COT gagal diperbarui.');
+  } finally {
+    state.cotSyncing = false;
+    if (button) { button.disabled = false; button.classList.remove('is-refreshing'); }
+  }
+}
+
 /* ---------- Hero tab: bagian utama tampil satu per satu ---------- */
 const HERO_TABS = Object.freeze({
   pic: [
+    { key: 'decide', label: 'Dashboard', panel: 'decide' },
+    { key: 'cot', label: 'Monitoring COT', panel: 'cot' },
     { key: 'assign', label: 'Tugas PIC', panel: 'assign' },
     { key: 'queue', label: 'Antrean staging', panel: 'queue' },
-    { key: 'decide', label: 'Dashboard', panel: 'decide' },
     { key: 'list', label: 'Daftar task', panel: 'list' },
-    { key: 'cot', label: 'Monitoring COT', panel: 'cot' },
     { key: 'summary', label: 'Ringkasan area', panel: 'summary' },
     { key: 'history', label: 'Riwayat tugas', panel: 'history' }
   ],
@@ -2345,6 +2400,23 @@ function savedHeroTab_(role) {
   return tabs.some((tab) => tab.key === saved) ? saved : (tabs[0] ? tabs[0].key : '');
 }
 function saveHeroTab_(role, key) { try { localStorage.setItem(HERO_KEY_PREFIX + role, key); } catch (error) {} }
+function applyPicMenuState_() {
+  const layout = $('#heroLayout');
+  const toggle = $('#picMenuToggle');
+  if (!layout) return;
+  const isPic = Boolean(state.session && state.session.role === 'pic');
+  layout.classList.toggle('pic-layout', isPic);
+  layout.classList.toggle('menu-collapsed', isPic && state.picMenuCollapsed);
+  if (toggle) {
+    toggle.classList.toggle('hidden', !isPic || !state.picMenuCollapsed);
+    toggle.setAttribute('aria-expanded', state.picMenuCollapsed ? 'false' : 'true');
+  }
+}
+function setPicMenuCollapsed_(collapsed) {
+  state.picMenuCollapsed = Boolean(collapsed);
+  try { localStorage.setItem(PIC_MENU_KEY, state.picMenuCollapsed ? '1' : '0'); } catch (error) {}
+  applyPicMenuState_();
+}
 function renderHeroTabs_() {
   const nav = $('#heroTabs');
   if (!nav) return;
@@ -2354,13 +2426,21 @@ function renderHeroTabs_() {
     nav.innerHTML = '';
     nav.classList.add('hidden');
     document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.remove('active'));
+    applyPicMenuState_();
     return;
   }
   if (!tabs.some((tab) => tab.key === state.heroTab)) state.heroTab = savedHeroTab_(session.role);
   nav.classList.remove('hidden');
-  nav.innerHTML = tabs.map((tab) =>
+  const isPic = session && session.role === 'pic';
+  const head = isPic
+    ? '<div class="hero-nav-head"><span>Menu PIC</span><button type="button" class="hero-nav-collapse" id="picMenuCollapse" aria-label="Lipat menu" title="Lipat menu">‹</button></div>'
+    : '';
+  nav.innerHTML = head + tabs.map((tab) =>
     '<button type="button" class="hero-tab' + (state.heroTab === tab.key ? ' active' : '') + '" role="tab" aria-selected="' + (state.heroTab === tab.key ? 'true' : 'false') + '" data-hero-tab="' + escapeHtml(tab.key) + '">' + escapeHtml(tab.label) + '</button>').join('');
   nav.querySelectorAll('[data-hero-tab]').forEach((button) => button.addEventListener('click', () => setHeroTab_(button.dataset.heroTab)));
+  const collapse = $('#picMenuCollapse');
+  if (collapse) collapse.addEventListener('click', () => setPicMenuCollapsed_(true));
+  applyPicMenuState_();
   const current = tabs.find((tab) => tab.key === state.heroTab) || tabs[0];
   document.querySelectorAll('.hero-panel').forEach((panel) => panel.classList.toggle('active', panel.dataset.hero === current.panel));
 }
@@ -3058,12 +3138,14 @@ function renderCleanupBox_() {
     doneBtn.textContent = 'Hapus checklist Done (' + formatNumber(doneCount) + ')';
     doneBtn.disabled = Boolean(state.cleanupBusy) || doneCount <= 0;
   }
+  const importBtn = $('#clearImportBtn');
+  if (importBtn) importBtn.disabled = Boolean(state.cleanupBusy);
   const historyBtn = $('#clearHistoryBtn');
   if (historyBtn) historyBtn.disabled = Boolean(state.cleanupBusy);
   const logList = $('#cleanupLogList');
   if (!logList) return;
   const entries = state.cleanupLog || [];
-  const kindLabel = { checklist_done: 'Checklist Done', history: 'Riwayat tugas' };
+  const kindLabel = { checklist_done: 'Checklist Done', imported_orders: 'Data import', history: 'Riwayat tugas' };
   logList.innerHTML = entries.length ? entries.map((entry) =>
     '<div class="cleanup-log-row"><b>' + escapeHtml(entry.at || '') + '</b> · oleh ' + escapeHtml(entry.by || '—') +
     ' · ' + escapeHtml(kindLabel[entry.kind] || entry.kind || '') + ' · ' + formatNumber(entry.rows || 0) + ' baris dihapus' +
@@ -3072,10 +3154,14 @@ function renderCleanupBox_() {
 }
 async function runCleanup_(kind) {
   if (state.cleanupBusy) return;
+  const actionByKind = { checklist_done: 'clearDoneChecklist', imported_orders: 'clearImportedOrders', history: 'clearHistory' };
+  const labelByKind = { checklist_done: 'checklist Done', imported_orders: 'data import', history: 'riwayat tugas' };
   if (kind === 'checklist_done') {
     const doneCount = Number(state.data && state.data.checklistCounts && state.data.checklistCounts.done || 0);
     if (doneCount <= 0) { toast('Tidak ada checklist Done untuk dibersihkan.'); return; }
     if (typeof window.confirm === 'function' && !window.confirm('Hapus ' + doneCount + ' checklist Done? Task itu kembali ke Belum Checklist.')) return;
+  } else if (kind === 'imported_orders') {
+    if (typeof window.confirm === 'function' && !window.confirm('Hapus semua data import CSV/XLSX? Data Monitoring COT, data manual, dan centang Checklist tetap tersimpan. Tindakan ini tercatat di log pembersihan.')) return;
   } else {
     if (typeof window.confirm === 'function' && !window.confirm('Hapus semua riwayat pembagian tugas? Tindakan ini tercatat di log pembersihan.')) return;
   }
@@ -3084,10 +3170,10 @@ async function runCleanup_(kind) {
   state.cleanupNoticeIsError = false;
   renderCleanupBox_();
   try {
-    const action = kind === 'checklist_done' ? 'clearDoneChecklist' : 'clearHistory';
+    const action = actionByKind[kind] || 'clearHistory';
     const response = await postForm(action, {}, 60000);
     const removed = Number(response && response.data && response.data.removed || 0);
-    const label = kind === 'checklist_done' ? 'checklist Done' : 'riwayat tugas';
+    const label = labelByKind[kind] || 'data';
     state.cleanupNotice = removed > 0 ? formatNumber(removed) + ' baris ' + label + ' dibersihkan.' : 'Tidak ada data ' + label + ' untuk dibersihkan.';
     toast(state.cleanupNotice);
     state.cleanupBusy = false;
@@ -3207,7 +3293,9 @@ $('#runnerFormToggle').addEventListener('click', () => { if (state.runnerFormOpe
 $('#runnerCancelBtn').addEventListener('click', closeRunnerForm_);
 $('#runnerManageForm').addEventListener('submit', saveRunner_);
 $('#clearDoneBtn').addEventListener('click', () => runCleanup_('checklist_done'));
+$('#clearImportBtn').addEventListener('click', () => runCleanup_('imported_orders'));
 $('#clearHistoryBtn').addEventListener('click', () => runCleanup_('history'));
+$('#picMenuToggle').addEventListener('click', () => setPicMenuCollapsed_(false));
 $('#pickSearch').addEventListener('input', (event) => {
   state.assignSearch = event.target.value;
   state.assignPickPage = 1;
@@ -3216,6 +3304,7 @@ $('#pickSearch').addEventListener('input', (event) => {
 $('#uploadBtn').addEventListener('click', () => $('#csvFile').click());
 $('#refreshBtn').addEventListener('click', () => loadData({ manual: true }));
 $('#cotRefreshBtn').addEventListener('click', () => loadCot());
+$('#cotSyncBtn').addEventListener('click', syncCotSnapshot_);
 $('#cotSearch').addEventListener('input', (event) => {
   state.cotSearch = event.target.value;
   clearTimeout(state.cotDebounceTimer);
