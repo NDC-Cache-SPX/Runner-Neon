@@ -1502,7 +1502,7 @@ function renderDecisionPanel_(data) {
     $('#decideAreas').querySelectorAll('[data-decide-area]').forEach((button) => button.addEventListener('click', () => {
       setHeroTab_('list');
       const name = button.dataset.decideArea || '';
-      if (name && name !== '—') setStagingFilterValue(name);
+      if (name) setStagingFilterValue(name);
     }));
 
     $('#decideRunnerBox').classList.remove('hidden');
@@ -2490,20 +2490,22 @@ function renderRunnerBar(options) {
 
 /* ---------- Tugas PIC: filter abjad, bagi tugas, riwayat ---------- */
 const ASSIGN_PICK_PAGE_SIZE = 5;
+const NO_STAGING_LABEL = '—';
+function assignAreaLabel_(name) { return name === NO_STAGING_LABEL ? 'Tanpa staging' : name; }
 function assignAreas_() {
   const options = Array.isArray(state.data && state.data.stagingOptions) ? state.data.stagingOptions : [];
   return options.filter((opt) => opt && opt.name).map((opt) => ({
     name: opt.name,
     open: Number(opt.open || 0),
     assignedTo: Array.isArray(opt.assignedTo) ? opt.assignedTo : []
-  }));
+  })).sort((a, b) => (a.name === NO_STAGING_LABEL ? 0 : 1) - (b.name === NO_STAGING_LABEL ? 0 : 1));
 }
 function matchingAssignAreas_(letter, query) {
   const L = String(letter || '').toUpperCase();
   const Q = String(query || '').trim().toLowerCase();
   let result = assignAreas_();
   if (L) result = result.filter((area) => area.name.toUpperCase().indexOf(L) === 0);
-  if (Q) result = result.filter((area) => area.name.toLowerCase().indexOf(Q) >= 0);
+  if (Q) result = result.filter((area) => area.name.toLowerCase().indexOf(Q) >= 0 || (area.name === NO_STAGING_LABEL && 'tanpa staging'.indexOf(Q) >= 0));
   return result;
 }
 function checkedPickAreas_() {
@@ -2783,7 +2785,7 @@ function renderQueuePanel_() {
     const assigned = Math.max(0, Number(area.open || 0) - Number(area.unassigned || 0));
     return '<div class="queue-row' + (on ? ' active' : '') + '">' +
       '<label class="queue-main"><input type="checkbox" data-queue-stage="' + escapeHtml(area.name) + '"' + (on ? ' checked' : '') + '>' +
-      '<span><div class="queue-name">Staging ' + escapeHtml(area.name) + '</div>' +
+      '<span><div class="queue-name">' + (area.name === NO_STAGING_LABEL ? 'Tanpa staging' : 'Staging ' + escapeHtml(area.name)) + '</div>' +
       '<div class="queue-meta">' + formatNumber(area.unassigned || 0) + ' task antre · ' + formatNumber(area.unassignedBinded || 0) + ' binded</div>' +
       '<div class="queue-tags">' + (assigned > 0 ? '<span class="work-badge dikerjakan">' + formatNumber(assigned) + ' sudah ditugaskan</span>' : '') + '</div>' +
       '</span></label></div>';
@@ -2908,7 +2910,7 @@ function renderAssignPanel() {
     state.assignArea = '';
     state.assignTasks = null;
   }
-  const letters = [...new Set(all.map((area) => area.name[0].toUpperCase()).filter(Boolean))].sort();
+  const letters = [...new Set(all.map((area) => area.name[0].toUpperCase()).filter((letter) => Boolean(letter) && letter !== NO_STAGING_LABEL))].sort();
   const matched = matchingAssignAreas_(state.letter, state.assignSearch);
   const checklistMode = Boolean(state.letter);
   const totalPages = checklistMode ? 1 : Math.max(1, Math.ceil(matched.length / ASSIGN_PICK_PAGE_SIZE));
@@ -2955,7 +2957,7 @@ function renderAssignPanel() {
   listEl.classList.toggle('checklist', checklistMode);
   const areaInfoHtml = (area) => {
     const people = runnerCandidates_(area.name).map((person) => person.name);
-    return '<span class="pick-name">' + escapeHtml(area.name) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
+    return '<span class="pick-name">' + escapeHtml(assignAreaLabel_(area.name)) + '</span><span class="pick-badge">' + formatNumber(area.open) + ' task terbuka</span>' +
       (area.assignedTo.length ? '<span class="pick-badge">Ditugaskan ke ' + escapeHtml(area.assignedTo.join(', ')) + '</span>' : '') +
       '<div class="pick-meta">Petugas area ini: ' + (people.length ? escapeHtml(people.join(', ')) : 'belum ada di tab Petugas') + '</div>';
   };
@@ -3005,7 +3007,7 @@ function renderAssignPanel() {
   }
   box.classList.remove('hidden');
   if (!state.assignTasks || state.assignTasks.stagingArea !== state.assignArea) {
-    box.innerHTML = '<div class="pick-meta">Memuat task staging ' + escapeHtml(state.assignArea) + '…</div>' + noticeHtml();
+    box.innerHTML = '<div class="pick-meta">Memuat task staging ' + escapeHtml(assignAreaLabel_(state.assignArea)) + '…</div>' + noticeHtml();
     renderHistoryPanel();
     return;
   }
@@ -3013,18 +3015,19 @@ function renderAssignPanel() {
   const tasks = Array.isArray(state.assignTasks.tasks) ? state.assignTasks.tasks : [];
   const pending = tasks.filter((task) => !task.assignedTo).length;
   const candidates = runnerCandidates_(state.assignArea);
+  const areaHeading = assignAreaLabel_(state.assignArea);
   if (!roster.length) {
-    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + '</h3><div class="pick-meta">Tab Petugas masih kosong. Tambah runner lewat bagian "Input runner" di atas. Contoh: OPS-1024 | Rudi | A | Andi, Budi (PIC).</div>' + noticeHtml();
+    box.innerHTML = '<h3>' + escapeHtml(areaHeading) + '</h3><div class="pick-meta">Tab Petugas masih kosong. Tambah runner lewat bagian "Input runner" di atas. Contoh: OPS-1024 | Rudi | A | Andi, Budi (PIC).</div>' + noticeHtml();
     renderHistoryPanel();
     return;
   }
   if (!tasks.length) {
-    box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + ' · 0 task terbuka</h3><div class="pick-meta">Semua task di staging ini sudah selesai.</div>' + noticeHtml();
+    box.innerHTML = '<h3>' + escapeHtml(areaHeading) + ' · 0 task terbuka</h3><div class="pick-meta">Semua task di staging ini sudah selesai.</div>' + noticeHtml();
     renderHistoryPanel();
     return;
   }
   const orderedRoster = candidates.concat(roster.filter((person) => candidates.indexOf(person) < 0));
-  box.innerHTML = '<h3>Staging ' + escapeHtml(state.assignArea) + ' · ' + formatNumber(tasks.length) + ' task terbuka' + (state.assignTasks.truncated ? ' (500 pertama)' : '') + '</h3>' +
+  box.innerHTML = '<h3>' + escapeHtml(areaHeading) + ' · ' + formatNumber(tasks.length) + ' task terbuka' + (state.assignTasks.truncated ? ' (500 pertama)' : '') + '</h3>' +
     tasks.map((task) => '<label class="assign-task"><input type="checkbox" data-assign-task="' + escapeHtml(task.id) + '"' + (task.assignedTo ? '' : ' checked') + '><span class="id-cell">' + escapeHtml(task.id) + '</span><span>' + formatNumber(task.binded) + ' binded · ' + escapeHtml(task.operator || '—') + '</span>' + (task.assignedTo ? '<span class="pick-badge">Sudah: ' + escapeHtml(task.assignedTo) + (task.deadline ? ' · ' + escapeHtml(task.deadline) : '') + '</span>' : '') + '</label>').join('') +
     '<div class="assign-quick"><button type="button" class="staging-toggle" id="assignCheckAll">Pilih semua</button><button type="button" class="staging-toggle" id="assignCheckNone">Kosongkan</button><span class="pick-meta">' + formatNumber(pending) + ' task belum ditugaskan</span></div>' +
     '<div class="assign-controls"><label class="pick-meta">Runner <select id="assignRunner" aria-label="Pilih runner">' +
@@ -3197,7 +3200,7 @@ function renderHistoryPanel() {
   const logs = state.history || [];
   $('#historyList').innerHTML = logs.length ? logs.map((entry) =>
     '<div class="pick-row"><div><span class="pick-name">' + escapeHtml(entry.runner) + '</span><span class="pick-badge">' + formatNumber(entry.count) + ' task · ' + escapeHtml(entry.mode || '') + '</span>' +
-    '<div class="pick-meta">' + escapeHtml(entry.time || '') + ' · staging ' + escapeHtml(entry.area || '') + ' · oleh ' + escapeHtml(entry.by || '') + (entry.deadline ? ' · batas ' + escapeHtml(entry.deadline) : '') + '</div></div>' +
+    '<div class="pick-meta">' + escapeHtml(entry.time || '') + ' · staging ' + escapeHtml(entry.area || '—') + ' · oleh ' + escapeHtml(entry.by || '') + (entry.deadline ? ' · batas ' + escapeHtml(entry.deadline) : '') + '</div></div>' +
     '<div class="pick-tags">' + (entry.ids || []).map((id) => '<span class="pick-badge">' + escapeHtml(id) + '</span>').join('') + '</div></div>').join('')
     : '<div class="pick-meta">Belum ada tugas yang dibagikan. Riwayat muncul setelah PIC membagikan task.</div>';
 }
