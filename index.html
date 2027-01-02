@@ -168,6 +168,14 @@
     .history-row .h-time{color:#8a958e;font-weight:650;margin-right:6px}.history-row .h-who{font-weight:750;color:#35513f;margin-right:6px}.history-row .h-text{color:#4a5f52}
     #workHistoryModal .modal{max-width:520px}
     #assignModal .modal,#handoverModal .modal,#assignPreviewModal .modal{max-width:520px}
+    .evidence-list{display:grid;gap:8px}
+    .evidence-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:#fcfdfc}
+    .evidence-main{min-width:0;flex:1 1 220px}
+    .evidence-id{font-size:12px;font-weight:770;color:var(--green-dark);word-break:break-word}
+    .evidence-note{font-size:11px;color:#4a5f52;line-height:1.45;margin-top:3px}
+    #evidenceModal .modal{max-width:560px}
+    .evidence-modal-body{max-height:66vh;overflow:auto;display:grid;justify-items:center;gap:8px}
+    .evidence-photo{max-width:100%;max-height:62vh;border-radius:10px;border:1px solid var(--line);background:#e6f2ea;object-fit:contain}
     .deadline-presets{display:inline-flex;gap:4px;flex-wrap:wrap}
     .deadline-presets button{border:1px solid #dbe9df;background:#fff;color:#286844;border-radius:14px;padding:4px 8px;font:700 11px inherit;cursor:pointer}
     .deadline-presets button:hover{background:#edf8f1}
@@ -503,6 +511,18 @@
     </div>
   </section>
   </section>
+  <section class="hero-panel" data-hero="evidence">
+  <section class="card hidden" id="evidencePanel" aria-label="Bukti kerja runner">
+    <div class="card-head">
+      <div class="card-heading"><h2 class="card-title">Bukti kerja runner</h2><div class="card-sub">Foto bukti yang diunggah runner saat menyelesaikan CO. Terbaru di atas.</div></div>
+      <div class="card-actions"><button class="secondary" id="evidenceRefreshBtn" type="button">↻ Muat ulang</button></div>
+    </div>
+    <div class="assign-body">
+      <div class="assign-notice hidden" id="evidenceNotice"></div>
+      <div class="evidence-list" id="evidenceList"></div>
+    </div>
+  </section>
+  </section>
   <section class="hero-panel" data-hero="history">
   <section class="card hidden" id="historyPanel" aria-label="Riwayat pembagian tugas">
     <div class="card-head">
@@ -604,6 +624,14 @@
       <button class="secondary" id="assignPreviewCancel" type="button">Batal</button>
       <button class="primary" id="assignPreviewConfirm" type="button">Kirim tugas</button>
     </div>
+  </div>
+</div>
+<div class="modal-backdrop" id="evidenceModal" role="dialog" aria-modal="true" aria-labelledby="evidenceModalTitle">
+  <div class="modal">
+    <h3 id="evidenceModalTitle">Foto bukti</h3>
+    <p id="evidenceModalSub"></p>
+    <div id="evidenceModalBody" class="evidence-modal-body"></div>
+    <div class="modal-actions"><button class="secondary" id="evidenceModalClose" type="button">Tutup</button></div>
   </div>
 </div>
 <iframe id="backendFrame" name="backendTransport" title="Koneksi backend Cache Order Task" class="hidden" aria-hidden="true"></iframe>
@@ -717,7 +745,13 @@ const state = {
   queueNotice: '',
   queueNoticeIsError: false,
   queueDeadline: '',
-  queuePriority: 'Normal'
+  queuePriority: 'Normal',
+  evidenceItems: [],
+  evidenceTruncated: false,
+  evidenceBusy: false,
+  evidenceNotice: '',
+  evidenceNoticeIsError: false,
+  evidencePhotoTask: ''
 };
 const $ = (selector) => document.querySelector(selector);
 const frame = $('#backendFrame');
@@ -1746,9 +1780,11 @@ function renderDashboard(data) {
   if (isRunner) {
     $('#assignPanel').classList.add('hidden');
     $('#historyPanel').classList.add('hidden');
+    $('#evidencePanel').classList.add('hidden');
   } else {
     renderAssignPanel();
     renderQueuePanel_();
+    renderEvidencePanel();
   }
   renderDecisionPanel_(data);
   return { checklistTabs: hasChecklistTabs, bindedFilter: hasBindedFilter, stagingFilter: hasStagingFilter, stagingMeta: hasStagingMeta, checkedByFilter: hasCheckedByFilter };
@@ -2385,6 +2421,7 @@ const HERO_TABS = Object.freeze({
     { key: 'assign', label: 'Tugas PIC', panel: 'assign' },
     { key: 'queue', label: 'Antrean staging', panel: 'queue' },
     { key: 'list', label: 'Daftar task', panel: 'list' },
+    { key: 'evidence', label: 'Bukti kerja', panel: 'evidence' },
     { key: 'summary', label: 'Ringkasan area', panel: 'summary' },
     { key: 'history', label: 'Riwayat tugas', panel: 'history' }
   ],
@@ -2523,6 +2560,7 @@ function setHeroTab_(key) {
     if (toggle) toggle.focus();
   }
   if (key === 'cot') loadCot();
+  if (key === 'evidence') loadEvidence_();
 }
 function initHeroForRole_(role) {
   state.heroTab = savedHeroTab_(role);
@@ -2530,6 +2568,7 @@ function initHeroForRole_(role) {
   state.runnerTab = 'mine';
   renderHeroTabs_();
   if (role === 'pic' && state.heroTab === 'cot') loadCot();
+  if (role === 'pic' && state.heroTab === 'evidence') loadEvidence_();
 }
 
 /* ---------- Peran runner: Tugas Saya (tugas dari PIC) ---------- */
@@ -3461,6 +3500,91 @@ async function runCleanup_(kind) {
     renderHistoryPanel();
   }
 }
+/* ---------- Bukti kerja runner (foto bukti CO selesai, khusus PIC) ---------- */
+function renderEvidencePanel() {
+  $('#evidencePanel').classList.remove('hidden');
+  const notice = $('#evidenceNotice');
+  notice.textContent = state.evidenceNotice || '';
+  notice.classList.toggle('error', Boolean(state.evidenceNoticeIsError));
+  notice.classList.toggle('hidden', !state.evidenceNotice);
+  $('#evidenceRefreshBtn').disabled = Boolean(state.evidenceBusy);
+  const list = $('#evidenceList');
+  const items = state.evidenceItems || [];
+  if (state.evidenceBusy && !items.length) {
+    list.innerHTML = '<div class="pick-meta">Memuat bukti kerja…</div>';
+    return;
+  }
+  if (!items.length) {
+    list.innerHTML = '<div class="pick-meta">Belum ada foto bukti. Foto muncul setelah runner menyelesaikan CO dan mengunggah foto.</div>';
+    return;
+  }
+  list.innerHTML = items.map((item) => {
+    const meta = [
+      item.runner ? 'Runner: ' + item.runner : '',
+      item.completedAt ? 'Selesai: ' + item.completedAt : '',
+      item.staging ? 'Staging: ' + item.staging : '',
+      item.operator ? 'Operator: ' + item.operator : '',
+      'Binded ' + formatNumber(item.binded || 0)
+    ].filter(Boolean).join(' · ');
+    return '<div class="evidence-row"><div class="evidence-main">' +
+      '<span class="evidence-id">' + escapeHtml(item.taskId) + '</span>' +
+      '<div class="pick-meta">' + escapeHtml(meta) + '</div>' +
+      (item.note ? '<div class="evidence-note">Catatan: ' + escapeHtml(item.note) + '</div>' : '') +
+      '</div>' +
+      '<button type="button" class="work-btn primary" data-evidence-photo="' + escapeHtml(item.taskId) + '">Lihat foto</button>' +
+      '</div>';
+  }).join('') + (state.evidenceTruncated ? '<div class="pick-meta">Menampilkan ' + items.length + ' bukti terbaru.</div>' : '');
+}
+async function loadEvidence_() {
+  if (!state.session || state.session.role !== 'pic') return;
+  if (state.evidenceBusy) return;
+  state.evidenceBusy = true;
+  state.evidenceNotice = '';
+  state.evidenceNoticeIsError = false;
+  renderEvidencePanel();
+  try {
+    const response = await postForm('getEvidence', { tab: state.dataTab || '' }, 45000);
+    const data = response.data || {};
+    state.evidenceItems = Array.isArray(data.items) ? data.items : [];
+    state.evidenceTruncated = Boolean(data.truncated);
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    state.evidenceNotice = error.message || 'Bukti kerja gagal dimuat.';
+    state.evidenceNoticeIsError = true;
+  } finally {
+    state.evidenceBusy = false;
+    renderEvidencePanel();
+  }
+}
+async function openEvidencePhoto_(taskId) {
+  const item = (state.evidenceItems || []).find((row) => row.taskId === taskId) || null;
+  state.evidencePhotoTask = taskId;
+  $('#evidenceModalTitle').textContent = 'Foto bukti · ' + taskId;
+  $('#evidenceModalSub').textContent = item
+    ? ([item.runner ? 'Runner: ' + item.runner : '', item.completedAt ? 'selesai ' + item.completedAt : '', item.note ? 'catatan: ' + item.note : ''].filter(Boolean).join(' · ') || 'Memuat foto…')
+    : 'Memuat foto…';
+  $('#evidenceModalBody').innerHTML = '<div class="pick-meta">Memuat foto…</div>';
+  $('#evidenceModal').classList.add('show');
+  try {
+    const response = await postForm('getEvidencePhoto', { taskId: taskId }, 45000);
+    if (state.evidencePhotoTask !== taskId) return;
+    const data = response.data || {};
+    const photo = String(data.photo || '');
+    if (!photo) { $('#evidenceModalBody').innerHTML = '<div class="pick-meta">Foto bukti tidak ditemukan.</div>'; return; }
+    $('#evidenceModalBody').innerHTML = '<img class="evidence-photo" src="' + escapeHtml(photo) + '" alt="Foto bukti ' + escapeHtml(taskId) + '">';
+  } catch (error) {
+    if (error && error.code === 'AUTH') { handleAuthLost('Sesi berakhir. Silakan masuk lagi.'); return; }
+    if (state.evidencePhotoTask !== taskId) return;
+    $('#evidenceModalBody').innerHTML = '<div class="pick-meta">' + escapeHtml(error.message || 'Foto gagal dimuat.') + '</div>';
+  }
+}
+function closeEvidenceModal_() {
+  state.evidencePhotoTask = '';
+  $('#evidenceModal').classList.remove('show');
+}
+$('#evidenceRefreshBtn').addEventListener('click', () => loadEvidence_());
+$('#evidenceModalClose').addEventListener('click', closeEvidenceModal_);
+$('#evidenceModal').addEventListener('click', (event) => { if (event.target === event.currentTarget) closeEvidenceModal_(); });
 function renderHistoryPanel() {
   const panel = $('#historyPanel');
   const isPic = Boolean(state.session && state.session.role === 'pic');
@@ -3690,6 +3814,7 @@ document.addEventListener('keydown', (event) => {
   if ($('#shiftModal').classList.contains('show')) closeShiftModal();
   if ($('#workModal').classList.contains('show')) closeWorkModal_();
   if ($('#workHistoryModal').classList.contains('show')) closeWorkHistory_();
+  if ($('#evidenceModal').classList.contains('show')) closeEvidenceModal_();
   if ($('#assignModal').classList.contains('show')) closeAssignModal_();
   if ($('#handoverModal').classList.contains('show')) closeHandoverModal_();
   if ($('#assignPreviewModal').classList.contains('show')) closeAssignPreview_();
@@ -3913,6 +4038,8 @@ document.addEventListener('click', (event) => {
   if (actBtn) { openWorkModal_(actBtn.dataset.workAction, actBtn.dataset.workId); return; }
   const histBtn = event.target.closest('[data-work-history]');
   if (histBtn) { openWorkHistory_(histBtn.dataset.workHistory); return; }
+  const evidenceBtn = event.target.closest('[data-evidence-photo]');
+  if (evidenceBtn) { openEvidencePhoto_(evidenceBtn.dataset.evidencePhoto); return; }
   const photoBtn = event.target.closest('[data-work-photo]');
   if (photoBtn && state.workModal) {
     const noteEl = $('#workNote');
@@ -3985,6 +4112,12 @@ function enterApp(session) {
   state.workModalBusy = false;
   $('#workModal').classList.remove('show');
   $('#workHistoryModal').classList.remove('show');
+  closeEvidenceModal_();
+  state.evidenceItems = [];
+  state.evidenceTruncated = false;
+  state.evidenceBusy = false;
+  state.evidenceNotice = '';
+  state.evidenceNoticeIsError = false;
   state.assignPickChecked = {};
   state.pickRunnerOpsId = '';
   state.pickNotice = '';
